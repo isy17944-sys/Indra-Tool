@@ -95,3 +95,12 @@ def cek_gempa():
         print("Info:", p["url"])
     except Exception as e:
         print("Gagal ambil gempa:", e)
+
+def cek_kurs():
+    url = "https://api.frankfurter.app/latest?from=USD&to=IDR"
+    try:
+        data = json.loads(urllib.request.urlopen(url, timeout=5).read())
+        print("Kurs tanggal:", data["date"])
+        print("1 USD =", data["rates"]["IDR"], "Rupiah")
+    except Exception as e:
+        print("Gagal ambil kurs:", e)
