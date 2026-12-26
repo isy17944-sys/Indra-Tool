@@ -121,3 +121,15 @@ def cek_emas():
         print("Kira-kira 1 gram =", round(per_gram), "Rupiah")
     except Exception as e:
         print("Gagal ambil harga emas:", e)
+
+def cek_bitcoin():
+    try:
+        url = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,idr"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, timeout=5).read())
+        btc = data["bitcoin"]
+        print("Harga Bitcoin sekarang:")
+        print("1 BTC =", btc["usd"], "USD")
+        print("1 BTC =", btc["idr"], "Rupiah")
+    except Exception as e:
+        print("Gagal ambil harga Bitcoin:", e)
