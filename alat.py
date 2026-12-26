@@ -164,3 +164,15 @@ def cek_kota():
         print("Longitude:", k["longitude"])
     except Exception as e:
         print("Gagal / kota tidak ketemu:", e)
+
+def tebak_umur():
+    nama = input("Nama (contoh: indra): ").strip().replace(" ", "%20")
+    try:
+        url = "https://api.agify.io?name=" + nama
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, timeout=5).read())
+        print("Nama:", data["name"])
+        print("Tebakan umur rata-rata:", data["age"])
+        print("Dari data sebanyak:", data["count"], "orang")
+    except Exception as e:
+        print("Gagal tebak umur:", e)
