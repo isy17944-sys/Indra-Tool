@@ -80,3 +80,18 @@ def cek_cuaca():
         print("Waktu data:", sekarang["time"])
     except Exception as e:
         print("Gagal ambil cuaca:", e)
+
+def cek_gempa():
+    url = "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=1&orderby=time&minlatitude=-11&maxlatitude=6&minlongitude=95&maxlongitude=141"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, timeout=5).read())
+        f = data["features"][0]
+        p = f["properties"]
+        print("Gempa terbaru di Indonesia (USGS):")
+        print("Magnitudo:", p["mag"])
+        print("Wilayah:", p["place"])
+        print("Kedalaman:", f["geometry"]["coordinates"][2], "km")
+        print("Info:", p["url"])
+    except Exception as e:
+        print("Gagal ambil gempa:", e)
