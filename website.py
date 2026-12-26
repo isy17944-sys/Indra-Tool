@@ -1,0 +1,443 @@
+import hashlib
+import os, socket, re, ssl, urllib.request, urllib.error
+from urllib.parse import urlparse
+import datetime, base64, random, string, ipaddress, json, time
+
+def pause():
+    input("\nTekan Enter buat balik ke menu...")
+
+def cek_link():
+    url = input("Website (contoh: google.com): ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    print("[*] Cek:", url)
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            print(f"[+] Status: {r.status} OK")
+            print("[+] HTTPS: YA, sertifikat valid & aman")
+            print(f"[+] URL akhir: {r.geturl()}")
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, ssl.SSLCertVerificationError):
+            print("[-] HTTPS: ADA, tapi sertifikat TIDAK VALID!")
+            print("[-] Hati-hati, domain typo / palsu")
+        else:
+            print("[-] Gagal cek:", e.reason)
+    except Exception as e:
+        print("[-] Gagal cek:", e)
+
+def whois_domain():
+    import subprocess
+    domain = input("Domain (contoh: google.com): ").strip().lower()
+    domain = domain.replace("https://", "").replace("http://", "")
+    domain = domain.split("/")[0].strip()
+    if not domain or " " in domain:
+        print("[-] Domain kosong / salah ketik, contoh: google.com")
+        return
+    print("[*] Whois:", domain)
+    try:
+        hasil = subprocess.check_output(
+            ["whois", domain], text=True, timeout=15,
+            stderr=subprocess.STDOUT
+        )
+    except Exception as e:
+        print("[-] Gagal whois:", e)
+        return
+
+    penting = [
+        "Domain Name:", "Creation Date:", "Registry Expiry Date:",
+        "Registrar:", "Name Server:", "Domain Status:"
+    ]
+    tampil = []
+    for baris in hasil.splitlines():
+        b = baris.strip()
+        for k in penting:
+            if b.lower().startswith(k.lower()) and b not in tampil:
+                # buang link panjang di Domain Status
+                b = b.split(" https://")[0]
+                if b not in tampil:
+                    tampil.append(b)
+                break
+
+    if tampil:
+        print("[+] Hasil ringkas:")
+        for b in tampil[:12]:
+            print("   ", b)
+    else:
+        print("[-] Domain tidak ditemukan / tidak ada data whois")
+        print("[-] Cek lagi ejaannya ya")
+
+def cek_keamanan():
+    url = input("Website (contoh: google.com): ").strip()
+    if not url or " " in url:
+        print("[-] Website kosong / salah ketik")
+        return
+    if not url.startswith("http"):
+        url = "https://" + url
+    print("[*] Cek:", url)
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            print(f"[+] Status: {r.status} OK")
+            print(f"[+] URL akhir: {r.geturl()}")
+            if r.geturl().startswith("https://"):
+                print("[+] HTTPS: YA, sertifikat valid & aman")
+                try:
+                    import socket
+                    from datetime import datetime, timezone
+                    host = urllib.parse.urlparse(r.geturl()).hostname
+                    ctx = ssl.create_default_context()
+                    with socket.create_connection((host, 443), timeout=5) as sock:
+                        with ctx.wrap_socket(sock, server_hostname=host) as ssock:
+                            cert = ssock.getpeercert()
+                    akhir = datetime.strptime(cert["notAfter"], "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
+                    sisa = (akhir - datetime.now(timezone.utc)).days
+                    print(f"[+] SSL berlaku sampai: {akhir.date()}")
+                    print(f"[+] Sisa waktu: {sisa} hari lagi")
+                    if sisa < 14:
+                        print("[!] SSL HAMPIR HABIS")
+                except Exception:
+                    print("[-] Tanggal SSL tidak bisa dibaca")
+            else:
+                print("[-] HTTPS: TIDAK, ini HTTP biasa, bahaya!")
+            h = r.headers
+            cek = [
+                ("Strict-Transport-Security", "maksa browser selalu pakai HTTPS"),
+                ("X-Frame-Options", "cegah situs ditempel di iframe penipu"),
+                ("X-Content-Type-Options", "cegah file disamarkan tipenya"),
+                ("Content-Security-Policy", "batasi script dari luar"),
+                ("Referrer-Policy", "batasi info asal pengunjung"),
+                ("Permissions-Policy", "batasi kamera/mic/lokasi"),
+            ]
+            skor = 0
+            for nama, guna in cek:
+                if h.get(nama):
+                    print(f"[+] {nama}: ADA - {guna}")
+                    skor += 1
+                else:
+                    print(f"[-] {nama}: TIDAK ADA - {guna}")
+            print(f"[*] Skor header: {skor}/{len(cek)}")
+            print("[!] Skor rendah bukan berarti pasti tidak aman,")
+            print("    situs besar kadang pakai cara perlindungan lain")
+            print(f"[*] Server: {h.get('Server','disembunyikan')}")
+            cookies = h.get_all("Set-Cookie") or []
+            if not cookies:
+                print("[*] Cookie: TIDAK ADA dari halaman ini")
+            else:
+                print(f"[+] Cookie: ADA ({len(cookies)})")
+                for c in cookies:
+                    nama = c.split("=")[0].strip()
+                    secure = "YA" if "secure" in c.lower() else "TIDAK"
+                    httponly = "YA" if "httponly" in c.lower() else "TIDAK"
+                    print(f"    - {nama}: Secure={secure}, HttpOnly={httponly}")
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, ssl.SSLCertVerificationError):
+            print("[-] HTTPS: ADA, tapi sertifikat TIDAK VALID!")
+            print("[-] Hati-hati, domain typo / palsu")
+        else:
+            print("[-] Gagal cek:", e.reason)
+    except Exception as e:
+        print("[-] Gagal cek:", e)
+
+def cek_dns_email():
+    import json
+    domain = input("Domain (contoh: google.com): ").strip().lower()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    if not domain or " " in domain:
+        print("[-] Domain kosong / salah ketik")
+        return
+    def cek_txt(nama):
+        q = urllib.parse.quote(nama)
+        url = f"https://dns.google/resolve?name={q}&type=TXT"
+        req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            data = json.load(r)
+        return [j["data"].strip('"') for j in data.get("Answer", [])]
+    print("[*] Cek DNS Email:", domain)
+    try:
+        spf = [t for t in cek_txt(domain) if "v=spf1" in t]
+        if spf:
+            print("[+] SPF: ADA -", spf[0])
+        else:
+            print("[-] SPF: TIDAK ADA - email domain ini gampang dipalsukan")
+        dmarc = [t for t in cek_txt("_dmarc." + domain) if "v=DMARC1" in t]
+        if dmarc:
+            print("[+] DMARC: ADA -", dmarc[0])
+            if "p=reject" in dmarc[0]:
+                print("[+] DMARC kuat: email palsu langsung ditolak")
+            elif "p=quarantine" in dmarc[0]:
+                print("[*] DMARC sedang: email palsu masuk spam")
+            elif "p=none" in dmarc[0]:
+                print("[!] DMARC lemah: cuma dipantau, belum ditolak")
+        else:
+            print("[-] DMARC: TIDAK ADA - tidak ada aturan email palsu")
+    except Exception as e:
+        print("[-] Gagal cek:", e)
+
+def cek_redirect():
+    url = input("Link (contoh: https://bit.ly/contoh): ").strip()
+    if not url or " " in url:
+        print("[-] Link kosong / salah ketik")
+        return
+    if not url.startswith("http"):
+        url = "https://" + url
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    opener = urllib.request.build_opener(NoRedirect)
+    print("[*] Link awal:", url)
+    for i in range(1, 11):
+        req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+        try:
+            with opener.open(req, timeout=8) as r:
+                print(f"[+] Tujuan akhir: {url}")
+                print(f"[+] Status: {r.status}")
+                if url.startswith("https://"):
+                    print("[+] HTTPS: YA")
+                else:
+                    print("[!] HTTPS: TIDAK, hati-hati")
+                break
+        except urllib.error.HTTPError as e:
+            tujuan = e.headers.get("Location")
+            if tujuan:
+                url = urllib.parse.urljoin(url, tujuan)
+                print(f"[{i}] Pindah ke: {url}")
+            else:
+                print(f"[-] Status: {e.code}")
+                break
+        except Exception as e:
+            print("[-] Gagal cek:", e)
+            break
+    else:
+        print("[!] Pindah terlalu banyak, mencurigakan")
+
+def cek_umur_domain():
+    import json
+    from datetime import datetime, timezone
+    domain = input("Domain (contoh: google.com): ").strip().lower()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    if not domain or " " in domain:
+        print("[-] Domain kosong / salah ketik")
+        return
+    print("[*] Cek umur domain:", domain)
+    try:
+        url = f"https://rdap.org/domain/{domain}"
+        req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0', 'Accept':'application/json'})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            data = json.load(r)
+        dibuat = None
+        habis = None
+        for ev in data.get("events", []):
+            if ev.get("eventAction") == "registration":
+                dibuat = ev.get("eventDate")
+            if ev.get("eventAction") == "expiration":
+                habis = ev.get("eventDate")
+        if not dibuat:
+            print("[-] Tanggal dibuat tidak ditemukan")
+            return
+        tgl = datetime.fromisoformat(dibuat.replace("Z", "+00:00"))
+        umur = (datetime.now(timezone.utc) - tgl).days
+        print(f"[+] Domain dibuat: {tgl.date()}")
+        print(f"[+] Umur domain: {umur} hari ({umur//365} tahun)")
+        if habis:
+            print(f"[+] Berlaku sampai: {habis[:10]}")
+        if umur < 30:
+            print("[!] HATI-HATI, domain sangat baru")
+        elif umur < 180:
+            print("[*] Domain masih muda, tetap waspada")
+        else:
+            print("[+] Domain lama, lebih terpercaya")
+    except Exception as e:
+        print("[-] Gagal cek:", e)
+
+def cek_subdomain():
+    domain = input("Domain (contoh: 【entity-github¦canonical_name=GitHub】.com): ").strip().lower()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    if not domain or " " in domain:
+        print("[-] Domain kosong / salah ketik")
+        return
+    daftar = ["www","mail","api","admin","dev","blog","shop","test","staging","ftp","app","portal","login","cpanel","webmail","ns1","ns2"]
+    print("[*] Cek subdomain:", domain)
+    ketemu = 0
+    for sub in daftar:
+        host = f"{sub}.{domain}"
+        try:
+            ip = socket.gethostbyname(host)
+            print(f"[+] {host} -> {ip}")
+            ketemu += 1
+        except:
+            pass
+    print(f"[*] Selesai, ketemu {ketemu} subdomain dari {len(daftar)} yang dicek")
+
+def laporan_keamanan():
+    folder = input("Folder yang dicek (Enter = folder ini): ").strip() or "."
+    bahaya = [".exe", ".apk", ".sh", ".zip", ".bat"]
+    nemu = []
+    terbesar = ""
+    ukuran_terbesar = 0
+    total = 0
+    for nama in os.listdir(folder):
+        jalur = os.path.join(folder, nama)
+        if os.path.isfile(jalur):
+            total += 1
+            ukuran = os.path.getsize(jalur)
+            if ukuran > ukuran_terbesar:
+                ukuran_terbesar = ukuran
+                terbesar = nama
+            if os.path.splitext(nama)[1].lower() in bahaya:
+                nemu.append(nama)
+    print("=" * 35)
+    print("   LAPORAN KEAMANAN LENGKAP")
+    print("=" * 35)
+    print("Total file :", total)
+    print("File terbesar :", terbesar)
+    print("Ukuran :", ukuran_terbesar, "byte")
+    print("File mencurigakan :", len(nemu))
+    for nama in nemu:
+        print("BAHAYA :", nama)
+    print("STATUS:", "BAHAYA!" if nemu else "AMAN")
+    print("=" * 35)
+
+def cek_ssl():
+    import ssl, socket
+    domain = input("Domain (contoh: google.com): ").strip()
+    try:
+        ctx = ssl.create_default_context()
+        with socket.create_connection((domain, 443), timeout=5) as sock:
+            with ctx.wrap_socket(sock, server_hostname=domain) as ssock:
+                cert = ssock.getpeercert()
+        print("Domain :", domain)
+        print("Berlaku dari :", cert['notBefore'])
+        print("Sampai :", cert['notAfter'])
+        print("Penerbit :", dict(x[0] for x in cert['issuer']).get('organizationName'))
+    except Exception as e:
+        print("Gagal cek SSL:", e)
+
+def cek_header():
+    import urllib.request
+    url = input("URL (contoh: https://google.com): ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            h = r.headers
+            print("Status :", r.status)
+            for nama in ["Server", "Content-Type", "Strict-Transport-Security", "X-Frame-Options", "X-Content-Type-Options", "Content-Security-Policy"]:
+                print(nama, ":", h.get(nama, "Tidak ada"))
+    except Exception as e:
+        print("Gagal cek header:", e)
+
+def cek_robots():
+    import urllib.request
+    domain = input("Domain (contoh: google.com): ").strip()
+    if not domain.startswith("http"):
+        domain = "https://" + domain
+    url = domain.rstrip("/") + "/robots.txt"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            isi = r.read().decode(errors="ignore")
+            print("URL :", url)
+            print(isi[:2000])
+    except Exception as e:
+        print("Gagal / tidak ada robots.txt:", e)
+
+def cek_teknologi():
+    import urllib.request
+    url = input("URL (contoh: google.com): ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            html = r.read().decode(errors="ignore").lower()
+            header = str(r.headers).lower()
+            cek = {
+                "WordPress": "wp-content" in html,
+                "PHP": ".php" in html or "php" in header,
+                "Cloudflare": "cloudflare" in header,
+                "jQuery": "jquery" in html,
+                "Bootstrap": "bootstrap" in html,
+                "React": "react" in html,
+                "Laravel": "laravel" in html,
+                "Nginx": "nginx" in header,
+                "Apache": "apache" in header,
+            }
+            ketemu = [k for k, v in cek.items() if v]
+            print("Teknologi ketemu:", ", ".join(ketemu) if ketemu else "Tidak terdeteksi")
+    except Exception as e:
+        print("Gagal cek teknologi:", e)
+
+def cek_http_method():
+    import urllib.request, urllib.error
+    url=input("URL (contoh: https://google.com): ").strip()
+    if not url.startswith("http"): url="https://"+url
+    for m in ["GET","HEAD","OPTIONS","POST","PUT","DELETE","TRACE"]:
+        req=urllib.request.Request(url, method=m, headers={"User-Agent":"Mozilla/5.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                print(m, "->", r.status, r.headers.get("Allow",""))
+        except urllib.error.HTTPError as e:
+            print(m, "->", e.code, e.headers.get("Allow","") if e.headers else "")
+        except Exception as e:
+            print(m, "-> Gagal:", e)
+
+def cek_kecepatan():
+    import urllib.request, urllib.error, time
+    url=input("URL (contoh: https://google.com): ").strip()
+    if not url.startswith("http"): url="https://"+url
+    hasil=[]
+    for i in range(1,4):
+        req=urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
+        mulai=time.time()
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                r.read(1024)
+                ms=int((time.time()-mulai)*1000)
+                print(f"Percobaan {i}: {ms} ms - Status {r.status}")
+                hasil.append(ms)
+        except urllib.error.HTTPError as e:
+            ms=int((time.time()-mulai)*1000)
+            print(f"Percobaan {i}: {ms} ms - Status {e.code}")
+            hasil.append(ms)
+        except Exception as e:
+            print(f"Percobaan {i}: Gagal - {e}")
+    if hasil:
+        rata=sum(hasil)//len(hasil)
+        print(f"Rata-rata: {rata} ms")
+        print("Status:", "Cepat" if rata<500 else "Sedang" if rata<1500 else "Lambat")
+
+def cek_url_mencurigakan():
+    from urllib.parse import urlparse
+    import re
+    url=input("URL: ").strip()
+    if not url.startswith("http"): url="https://"+url
+    p=urlparse(url)
+    skor=0
+    if p.scheme!="https": print("- Bukan HTTPS"); skor+=2
+    if "@" in url: print("- Ada tanda @, trik phishing!"); skor+=3
+    if re.match(r"\d+\.\d+\.\d+\.\d+", p.netloc): print("- Host pake IP, bukan domain"); skor+=3
+    if len(url)>75: print("- URL kepanjangan"); skor+=1
+    if p.netloc.count("-")>=2: print("- Domain kebanyakan tanda -"); skor+=1
+    if "xn--" in p.netloc: print("- Domain punycode, bisa mirip-miripin"); skor+=2
+    for kata in ["login","verifikasi","gratis","hadiah","dana","ovo","pulsa"]:
+        if kata in url.lower(): print(f"- Ada kata mencurigakan: {kata}"); skor+=1
+    print("Skor bahaya:", skor)
+    print("Kesimpulan:", "AMAN" if skor==0 else "HATI-HATI" if skor<=3 else "MENCURIGAKAN, JANGAN KLIK")
+
+def cek_email():
+    email = input("Email (contoh: nama@gmail.com): ").strip()
+    pola = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+    if not re.match(pola, email):
+        print("Format email SALAH")
+        return
+    print("Format email: BENAR")
+    domain = email.split("@")[1]
+    print("Domain:", domain)
+    try:
+        ip = socket.gethostbyname(domain)
+        print("Domain aktif, IP:", ip)
+        print("Kesimpulan: email ini masuk akal / valid")
+    except Exception:
+        print("Domain tidak ketemu, email kemungkinan palsu")

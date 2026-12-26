@@ -1,0 +1,82 @@
+import hashlib
+import os, socket, re, ssl, urllib.request, urllib.error
+from urllib.parse import urlparse
+import datetime, base64, random, string, ipaddress, json, time
+
+def pause():
+    input("\nTekan Enter buat balik ke menu...")
+
+def cek_username():
+    user = input("Username (tanpa @): ").strip().lstrip("@")
+    if not re.fullmatch(r"[A-Za-z0-9._]{1,30}", user):
+        print("[-] Username tidak valid!")
+        print("[-] Cuma boleh huruf, angka, titik . dan underscore _")
+        print("[-] Contoh benar: indra123 atau indra_123")
+        return
+    print("[*] Cek username:", user)
+
+    situs = [
+        ("GitHub", f"https://api.github.com/users/{user}", "pasti"),
+        ("YouTube", f"https://www.youtube.com/@{user}", "pasti"),
+        ("Instagram", f"https://www.instagram.com/{user}/", "manual"),
+        ("TikTok", f"https://www.tiktok.com/@{user}", "manual"),
+        ("X/Twitter", f"https://x.com/{user}", "manual"),
+    ]
+    for nama, url, jenis in situs:
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                kode = r.status
+            if jenis == "pasti":
+                print(f"[+] {nama}: DITEMUKAN ({kode}) {url}")
+            else:
+                print(f"[?] {nama}: MUNGKIN ADA ({kode}), cek manual {url}")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                print(f"[-] {nama}: tidak ditemukan (404)")
+            else:
+                print(f"[?] {nama}: diblokir ({e.code}), cek manual {url}")
+        except Exception as e:
+            print(f"[-] {nama}: gagal cek ({e})")
+
+def base64_tool():
+    import base64
+    print("1. Encode (teks jadi kode)")
+    print("2. Decode (kode jadi teks)")
+    pilih=input("Pilih: ").strip()
+    teks=input("Masukin teks/kode: ").strip()
+    try:
+        if pilih=="1":
+            print("Hasil:", base64.b64encode(teks.encode()).decode())
+        elif pilih=="2":
+            print("Hasil:", base64.b64decode(teks).decode())
+        else:
+            print("Pilihan salah")
+    except Exception as e:
+        print("Gagal, kodenya gak valid:", e)
+
+def caesar_cipher():
+    teks=input("Masukin teks: ")
+    geser=input("Geser berapa (contoh: 3, buat decode pake -3): ").strip()
+    geser=int(geser) if geser.lstrip("-").isdigit() else 3
+    hasil=""
+    for c in teks:
+        if c.isalpha():
+            awal=65 if c.isupper() else 97
+            hasil+=chr((ord(c)-awal+geser)%26+awal)
+        else:
+            hasil+=c
+    print("Hasil:", hasil)
+
+def cek_cuaca():
+    url = "https://api.open-meteo.com/v1/forecast?latitude=2.96&longitude=99.06&current=temperature_2m,relative_humidity_2m,wind_speed_10m"
+    try:
+        data = json.loads(urllib.request.urlopen(url, timeout=5).read())
+        sekarang = data["current"]
+        print("Cuaca Pematangsiantar sekarang:")
+        print("Suhu:", sekarang["temperature_2m"], "C")
+        print("Kelembapan:", sekarang["relative_humidity_2m"], "%")
+        print("Angin:", sekarang["wind_speed_10m"], "km/jam")
+        print("Waktu data:", sekarang["time"])
+    except Exception as e:
+        print("Gagal ambil cuaca:", e)
