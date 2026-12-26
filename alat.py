@@ -199,3 +199,19 @@ def fakta_hari_ini():
         print(data["text"])
     except Exception as e:
         print("Gagal ambil fakta:", e)
+
+def cek_github():
+    nama = input("Username GitHub (Enter = isy17944-sys): ").strip() or "isy17944-sys"
+    try:
+        url = "https://api.github.com/users/" + nama
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, timeout=5).read())
+        print("Username :", data["login"])
+        print("Nama     :", data.get("name"))
+        print("Repo publik:", data["public_repos"])
+        print("Followers:", data["followers"])
+        print("Following:", data["following"])
+        print("Gabung   :", data["created_at"][:10])
+        print("Profil   :", data["html_url"])
+    except Exception as e:
+        print("Gagal ambil GitHub:", e)
