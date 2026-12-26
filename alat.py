@@ -133,3 +133,18 @@ def cek_bitcoin():
         print("1 BTC =", btc["idr"], "Rupiah")
     except Exception as e:
         print("Gagal ambil harga Bitcoin:", e)
+
+def cek_sholat():
+    try:
+        url = "https://api.aladhan.com/v1/timingsByCity?city=Pematangsiantar&country=Indonesia&method=20"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, timeout=5).read())
+        t = data["data"]["timings"]
+        print("Jadwal sholat Pematangsiantar hari ini:")
+        print("Subuh  :", t["Fajr"])
+        print("Dzuhur :", t["Dhuhr"])
+        print("Ashar  :", t["Asr"])
+        print("Maghrib:", t["Maghrib"])
+        print("Isya   :", t["Isha"])
+    except Exception as e:
+        print("Gagal ambil jadwal sholat:", e)
