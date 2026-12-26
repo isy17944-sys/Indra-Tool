@@ -104,3 +104,20 @@ def cek_kurs():
         print("1 USD =", data["rates"]["IDR"], "Rupiah")
     except Exception as e:
         print("Gagal ambil kurs:", e)
+
+def cek_emas():
+    try:
+        url_emas = "https://api.gold-api.com/price/XAU"
+        req = urllib.request.Request(url_emas, headers={"User-Agent": "Mozilla/5.0"})
+        emas = json.loads(urllib.request.urlopen(req, timeout=5).read())
+        harga_usd = emas["price"]
+        url_kurs = "https://api.frankfurter.app/latest?from=USD&to=IDR"
+        kurs = json.loads(urllib.request.urlopen(url_kurs, timeout=5).read())
+        rupiah = kurs["rates"]["IDR"]
+        per_gram = harga_usd * rupiah / 31.1035
+        print("Harga emas dunia:")
+        print("1 troy ounce =", harga_usd, "USD")
+        print("Kurs 1 USD =", rupiah, "Rupiah")
+        print("Kira-kira 1 gram =", round(per_gram), "Rupiah")
+    except Exception as e:
+        print("Gagal ambil harga emas:", e)
