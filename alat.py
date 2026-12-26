@@ -228,3 +228,21 @@ def lowongan_remote():
             print(" ", job.get("url"))
     except Exception as e:
         print("Gagal ambil lowongan:", e)
+
+def kalkulator_tabungan():
+    from datetime import date, timedelta
+    try:
+        target = int(input("Target tabungan (Rp): "))
+        punya = int(input("Sudah punya (Rp): "))
+        per_hari = int(input("Nabung per hari (Rp): "))
+        kurang = target - punya
+        if kurang <= 0:
+            print("Target sudah tercapai sayang!")
+            return
+        hari = (kurang + per_hari - 1) // per_hari
+        tanggal = date.today() + timedelta(days=hari)
+        print("Kurang:", kurang, "Rupiah")
+        print("Butuh:", hari, "hari / kira-kira", round(hari/30, 1), "bulan")
+        print("Kira-kira tercapai:", tanggal)
+    except Exception as e:
+        print("Input salah, pakai angka saja:", e)
