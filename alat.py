@@ -215,3 +215,16 @@ def cek_github():
         print("Profil   :", data["html_url"])
     except Exception as e:
         print("Gagal ambil GitHub:", e)
+
+def lowongan_remote():
+    try:
+        url = "https://remoteok.com/api"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+        print("Lowongan remote terbaru:")
+        for job in data[1:6]:
+            print("-", job.get("position"), "di", job.get("company"))
+            print("  Gaji USD:", job.get("salary_min"), "-", job.get("salary_max"))
+            print(" ", job.get("url"))
+    except Exception as e:
+        print("Gagal ambil lowongan:", e)
