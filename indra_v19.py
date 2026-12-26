@@ -21,7 +21,7 @@ def banner():
 
 while True:
     banner()
-    for nomor, nama in [("1","Cek Link"),("2","Cek IP Domain"),("3","Whois Domain"),("4","Cek Username Pengguna"),("5","Scan Port Nmap"),("6","Ping Domain"),("7","Cek Password"),("8","Cek Keamanan Website"),("9","Cek DNS Email"),("10","Cek Redirect Link"),("11","Cek Umur Domain"),("12","Cek Subdomain"),("13","Cek File Mencurigakan"),("14","Laporan Keamanan Lengkap"),("15","Cek Hash File"),("16","Pemburu Sandi"),("17","Cek SSL Website"),("18","Cek Lokasi IP"),("19","Cek Header Website"),("20","Cek Robots.txt"),("21","Cek Teknologi Website"),("22","Cek IP Publik Saya"),("23","DNS Lookup Lengkap"),("24","Cek HTTP Method"),("25","Traceroute Domain"),("26","Cek Kecepatan Website"),("27","Encode/Decode Base64"),("28","Generate Password Kuat"),("29","Hash Teks"),("30","Cek URL Mencurigakan"),("31","Kalkulator Subnet IP"),("32","Scan Port Manual"),("33","Caesar Cipher"),("34","Cek Jenis IP"),("35","Reverse DNS"),("36","Cek Email Valid"),("37","Laporan Target (Class)"),("38","Lihat Riwayat Laporan"),("39","Lihat Riwayat SQLite"),("40","Cek Lokasi IP API"),("41","Cek Cuaca Pematangsiantar"),("42","Cek Gempa Indonesia"),("43","Cek Kurs Dolar"),("44","Cek Harga Emas"),("45","Cek Harga Bitcoin"),("46","Cek Jadwal Sholat"),("47","Cek Info Kota"),("48","Tebak Umur dari Nama"),("0","Keluar")]:
+    for nomor, nama in [("1","Cek Link"),("2","Cek IP Domain"),("3","Whois Domain"),("4","Cek Username Pengguna"),("5","Scan Port Nmap"),("6","Ping Domain"),("7","Cek Password"),("8","Cek Keamanan Website"),("9","Cek DNS Email"),("10","Cek Redirect Link"),("11","Cek Umur Domain"),("12","Cek Subdomain"),("13","Cek File Mencurigakan"),("14","Laporan Keamanan Lengkap"),("15","Cek Hash File"),("16","Pemburu Sandi"),("17","Cek SSL Website"),("18","Cek Lokasi IP"),("19","Cek Header Website"),("20","Cek Robots.txt"),("21","Cek Teknologi Website"),("22","Cek IP Publik Saya"),("23","DNS Lookup Lengkap"),("24","Cek HTTP Method"),("25","Traceroute Domain"),("26","Cek Kecepatan Website"),("27","Encode/Decode Base64"),("28","Generate Password Kuat"),("29","Hash Teks"),("30","Cek URL Mencurigakan"),("31","Kalkulator Subnet IP"),("32","Scan Port Manual"),("33","Caesar Cipher"),("34","Cek Jenis IP"),("35","Reverse DNS"),("36","Cek Email Valid"),("37","Laporan Target (Class)"),("38","Lihat Riwayat Laporan"),("39","Lihat Riwayat SQLite"),("40","Cek Lokasi IP API"),("41","Cek Cuaca Pematangsiantar"),("42","Cek Gempa Indonesia"),("43","Cek Kurs Dolar"),("44","Cek Harga Emas"),("45","Cek Harga Bitcoin"),("46","Cek Jadwal Sholat"),("47","Cek Info Kota"),("48","Tebak Umur dari Nama"),("49","Tebak Gender dari Nama"),("0","Keluar")]:
         print(f"\033[96m{nomor}.\033[0m {nama}")
     pilih = input("Pilih: ").strip()
     if pilih == "0":
@@ -74,5 +74,6 @@ while True:
     elif pilih == "46": cek_sholat()
     elif pilih == "47": cek_kota()
     elif pilih == "48": tebak_umur()
+    elif pilih == "49": tebak_gender()
     else: print("Pilihan salah")
     pause()

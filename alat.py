@@ -176,3 +176,16 @@ def tebak_umur():
         print("Dari data sebanyak:", data["count"], "orang")
     except Exception as e:
         print("Gagal tebak umur:", e)
+
+def tebak_gender():
+    nama = input("Nama (contoh: indra): ").strip().replace(" ", "%20")
+    try:
+        url = "https://api.genderize.io?name=" + nama
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, timeout=5).read())
+        print("Nama:", data["name"])
+        print("Tebakan gender:", data["gender"])
+        print("Yakin:", int(data["probability"] * 100), "%")
+        print("Dari data sebanyak:", data["count"], "orang")
+    except Exception as e:
+        print("Gagal tebak gender:", e)
