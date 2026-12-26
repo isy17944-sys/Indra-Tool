@@ -189,3 +189,13 @@ def tebak_gender():
         print("Dari data sebanyak:", data["count"], "orang")
     except Exception as e:
         print("Gagal tebak gender:", e)
+
+def fakta_hari_ini():
+    try:
+        url = "https://uselessfacts.jsph.pl/api/v2/facts/today?language=en"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, timeout=5).read())
+        print("Fakta hari ini:")
+        print(data["text"])
+    except Exception as e:
+        print("Gagal ambil fakta:", e)
