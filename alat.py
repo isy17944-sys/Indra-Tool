@@ -148,3 +148,19 @@ def cek_sholat():
         print("Isya   :", t["Isha"])
     except Exception as e:
         print("Gagal ambil jadwal sholat:", e)
+
+def cek_kota():
+    nama = input("Nama kota (contoh: jakarta): ").strip().replace(" ", "%20")
+    try:
+        url = "https://geocoding-api.open-meteo.com/v1/search?name=" + nama + "&count=1&language=id"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, timeout=5).read())
+        k = data["results"][0]
+        print("Kota    :", k["name"])
+        print("Negara  :", k["country"])
+        print("Provinsi:", k.get("admin1", "-"))
+        print("Penduduk:", k.get("population", "-"))
+        print("Latitude:", k["latitude"])
+        print("Longitude:", k["longitude"])
+    except Exception as e:
+        print("Gagal / kota tidak ketemu:", e)
