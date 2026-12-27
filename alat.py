@@ -523,3 +523,55 @@ def buku_kas():
                 print(f"{d['tanggal']} {tanda}{rp(d['jumlah'])} {d['ket']}")
         elif pilih == "0":
             break
+
+def daftar_tugas():
+    import json, os
+    file = "tugas.json"
+    def muat():
+        if os.path.exists(file):
+            with open(file) as f:
+                return json.load(f)
+        return []
+    def simpan(data):
+        with open(file, "w") as f:
+            json.dump(data, f, indent=2)
+    while True:
+        data = muat()
+        belum = sum(1 for d in data if not d["selesai"])
+        print("\n=== DAFTAR TUGAS PAPAI ===")
+        print(f"Belum selesai: {belum} tugas")
+        print("1. Tambah tugas")
+        print("2. Lihat semua")
+        print("3. Tandai selesai")
+        print("4. Hapus yang udah selesai")
+        print("0. Balik ke menu utama")
+        pilih = input("Pilih: ").strip()
+        if pilih == "1":
+            teks = input("Tugasnya apa papai: ").strip()
+            if teks:
+                data.append({"teks": teks, "selesai": False})
+                simpan(data)
+                print(f"Tercatat: {teks}")
+        elif pilih == "2":
+            if not data:
+                print("Kosong papai, santai dulu")
+            for i, d in enumerate(data, 1):
+                tanda = "[x]" if d["selesai"] else "[ ]"
+                print(f"{i}. {tanda} {d['teks']}")
+        elif pilih == "3":
+            for i, d in enumerate(data, 1):
+                tanda = "[x]" if d["selesai"] else "[ ]"
+                print(f"{i}. {tanda} {d['teks']}")
+            try:
+                no = int(input("Nomor yang selesai: "))
+                data[no - 1]["selesai"] = True
+                simpan(data)
+                print(f"Mantap, selesai: {data[no-1]['teks']}")
+            except:
+                print("Nomornya salah papai")
+        elif pilih == "4":
+            data = [d for d in data if not d["selesai"]]
+            simpan(data)
+            print("Yang selesai udah dibersihin papai")
+        elif pilih == "0":
+            break
