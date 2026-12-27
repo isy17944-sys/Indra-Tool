@@ -3,3 +3,4 @@ laporan.db
 __pycache__/
 *.tar.gz
 *.zip
+hutang.json

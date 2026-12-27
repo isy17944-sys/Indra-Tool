@@ -395,3 +395,56 @@ def bikin_link_wa():
     print("\nCopy link itu, tempel di status WA / TikTok / Facebook papai.")
     print("Orang klik, langsung masuk chat papai, pesannya udah keisi sendiri.")
     input("\nTekan Enter buat balik ke menu...")
+
+def catat_hutang():
+    import json, os
+    from datetime import date
+    file = "hutang.json"
+    def muat():
+        if os.path.exists(file):
+            with open(file) as f:
+                return json.load(f)
+        return []
+    def simpan(data):
+        with open(file, "w") as f:
+            json.dump(data, f, indent=2)
+    while True:
+        data = muat()
+        print("\n=== CATATAN HUTANG PIUTANG ===")
+        print("1. Tambah catatan")
+        print("2. Lihat semua")
+        print("3. Tandai lunas / hapus")
+        print("0. Balik ke menu utama")
+        pilih = input("Pilih: ").strip()
+        if pilih == "1":
+            nama = input("Nama orang: ").strip()
+            try:
+                jumlah = int(input("Jumlah Rp (contoh 50000): "))
+            except:
+                print("Jumlahnya harus angka papai")
+                continue
+            ket = input("Keterangan (boleh kosong): ").strip()
+            data.append({"nama": nama, "jumlah": jumlah, "ket": ket, "tanggal": str(date.today())})
+            simpan(data)
+            print(f"Tercatat: {nama} Rp{jumlah:,}")
+        elif pilih == "2":
+            if not data:
+                print("Belum ada catatan papai")
+            total = 0
+            for i, d in enumerate(data, 1):
+                print(f"{i}. {d['nama']} - Rp{d['jumlah']:,} - {d['tanggal']} - {d['ket']}")
+                total += d['jumlah']
+            if data:
+                print(f"TOTAL: Rp{total:,}")
+        elif pilih == "3":
+            for i, d in enumerate(data, 1):
+                print(f"{i}. {d['nama']} - Rp{d['jumlah']:,}")
+            try:
+                no = int(input("Nomor yang lunas: "))
+                hapus = data.pop(no - 1)
+                simpan(data)
+                print(f"Lunas: {hapus['nama']} Rp{hapus['jumlah']:,}")
+            except:
+                print("Nomornya salah papai")
+        elif pilih == "0":
+            break
