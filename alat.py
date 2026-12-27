@@ -450,3 +450,32 @@ def catat_hutang():
                 print("Nomornya salah papai")
         elif pilih == "0":
             break
+
+def hitung_untung_jualan():
+    def rp(n):
+        return "Rp" + f"{int(n):,}".replace(",", ".")
+    print("\n=== HITUNG UNTUNG JUALAN ===")
+    try:
+        modal = int(input("Modal per barang Rp: "))
+        harga = int(input("Harga jual Rp: "))
+        laku = int(input("Laku berapa biji: "))
+    except:
+        print("Isinya harus angka papai")
+        input("\nTekan Enter buat balik ke menu...")
+        return
+    untung_biji = harga - modal
+    total_modal = modal * laku
+    total_masuk = harga * laku
+    untung_bersih = untung_biji * laku
+    persen = (untung_biji / modal * 100) if modal else 0
+    print(f"\nUntung per biji : {rp(untung_biji)}")
+    print(f"Total modal     : {rp(total_modal)}")
+    print(f"Total duit masuk: {rp(total_masuk)}")
+    print(f"UNTUNG BERSIH   : {rp(untung_bersih)} ({persen:.0f}%)")
+    if untung_bersih > 0:
+        print("Untung papai, lanjutkan!")
+    elif untung_bersih == 0:
+        print("Balik modal doang papai")
+    else:
+        print("Rugi papai, harga jualnya naikin dikit")
+    input("\nTekan Enter buat balik ke menu...")
