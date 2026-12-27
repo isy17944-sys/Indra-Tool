@@ -347,3 +347,29 @@ def hitung_hari_target():
     else:
         print(f"Udah lewat {abs(sisa)} hari yang lalu papai")
     input("\nTekan Enter buat balik ke menu...")
+
+def backup_tool():
+    import os, zipfile
+    from datetime import datetime
+    print("\n=== BACKUP INDRA-TOOL ===")
+    tanggal = datetime.now().strftime("%Y%m%d-%H%M")
+    nama_zip = f"backup-indra-tool-{tanggal}.zip"
+    jumlah = 0
+    with zipfile.ZipFile(nama_zip, "w", zipfile.ZIP_DEFLATED) as z:
+        for root, dirs, files in os.walk("."):
+            if ".git" in dirs:
+                dirs.remove(".git")
+            if "__pycache__" in dirs:
+                dirs.remove("__pycache__")
+            for f in files:
+                if f.endswith(".zip"):
+                    continue
+                path = os.path.join(root, f)
+                z.write(path)
+                print(f"  + {path}")
+                jumlah += 1
+    ukuran = os.path.getsize(nama_zip) / 1024
+    print(f"\nBerhasil papai! {jumlah} file dibungkus")
+    print(f"File backup: {nama_zip} ({ukuran:.1f} KB)")
+    print("Simpan file ini juga di luar Termux ya, misal kirim ke WA sendiri")
+    input("\nTekan Enter buat balik ke menu...")
