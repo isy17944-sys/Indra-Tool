@@ -263,3 +263,22 @@ def info_libur():
             print("Tidak ada data libur sisa tahun ini.")
     except Exception as e:
         print("Gagal ambil hari libur:", e)
+
+def terjemah():
+    from urllib.parse import quote
+    try:
+        print("1. Indonesia ke Inggris")
+        print("2. Inggris ke Indonesia")
+        arah = input("Pilih arah (1/2): ").strip()
+        teks = input("Ketik kalimatnya: ").strip()
+        if not teks:
+            print("Kalimatnya kosong papai.")
+            return
+        pasangan = "id|en" if arah == "1" else "en|id"
+        url = "https://api.mymemory.translated.net/get?q=" + quote(teks) + "&langpair=" + quote(pasangan)
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+        print("Hasil terjemahan:")
+        print(data["responseData"]["translatedText"])
+    except Exception as e:
+        print("Gagal menerjemahkan:", e)
