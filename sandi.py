@@ -165,3 +165,35 @@ def cek_password_bocor():
         print("AMAN papai, password ini tidak ditemukan di data bocor.")
     except Exception as e:
         print("Gagal cek password bocor:", e)
+def generator_password():
+    import secrets, string
+    print("\n=== GENERATOR PASSWORD KUAT ===")
+    try:
+        panjang = int(input("Panjang password (contoh 16): "))
+    except:
+        panjang = 16
+    if panjang < 8:
+        panjang = 8
+        print("Minimal 8 ya papai, mamai set ke 8")
+    karakter = string.ascii_letters + string.digits + "!@#$%^&*"
+    password = ''.join(secrets.choice(karakter) for _ in range(panjang))
+    print(f"\nPassword kuat papai: {password}")
+    print("Simpan baik-baik ya, jangan dikasih ke orang")
+    input("\nTekan Enter buat balik ke menu...")
+
+def bikin_passphrase():
+    import secrets
+    kata = ["Kuda","Biru","Lari","Bulan","Kopi","Hujan","Pohon","Bintang","Sungai","Api","Angin","Batu","Emas","Pagi","Malam","Laut","Gunung","Bunga","Kucing","Garuda"]
+    print("\n=== BIKIN PASSWORD MUDAH DIINGAT ===")
+    try:
+        jumlah = int(input("Berapa kata? (contoh 4): "))
+    except:
+        jumlah = 4
+    if jumlah < 3:
+        jumlah = 3
+    pilihan = [secrets.choice(kata) for _ in range(jumlah)]
+    angka = secrets.randbelow(90) + 10
+    password = "-".join(pilihan) + f"-{angka}!"
+    print(f"\nPassword papai: {password}")
+    print("Kuat tapi gampang dihafal kan?")
+    input("\nTekan Enter buat balik ke menu...")
