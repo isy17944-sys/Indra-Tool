@@ -282,3 +282,20 @@ def terjemah():
         print(data["responseData"]["translatedText"])
     except Exception as e:
         print("Gagal menerjemahkan:", e)
+
+def bikin_qr():
+    from urllib.parse import quote
+    try:
+        teks = input("Masukkan link/teks buat QR: ").strip()
+        if not teks:
+            print("Teksnya kosong papai.")
+            return
+        url = "https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=" + quote(teks)
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        gambar = urllib.request.urlopen(req, timeout=15).read()
+        with open("qr_indra.png", "wb") as f:
+            f.write(gambar)
+        print("QR berhasil dibuat: qr_indra.png")
+        print("Isi QR:", teks)
+    except Exception as e:
+        print("Gagal bikin QR:", e)
