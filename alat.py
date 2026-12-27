@@ -246,3 +246,20 @@ def kalkulator_tabungan():
         print("Kira-kira tercapai:", tanggal)
     except Exception as e:
         print("Input salah, pakai angka saja:", e)
+
+def info_libur():
+    try:
+        data = []
+        for tahun in [datetime.date.today().year, datetime.date.today().year + 1]:
+            url = f"https://date.nager.at/api/v3/PublicHolidays/{tahun}/ID"
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            data += json.loads(urllib.request.urlopen(req, timeout=10).read())
+        hari_ini = datetime.date.today().isoformat()
+        libur = [x for x in data if x.get("date", "") >= hari_ini]
+        print("Hari libur terdekat:")
+        for x in libur[:5]:
+            print("-", x.get("date"), ":", x.get("localName"))
+        if not libur:
+            print("Tidak ada data libur sisa tahun ini.")
+    except Exception as e:
+        print("Gagal ambil hari libur:", e)
