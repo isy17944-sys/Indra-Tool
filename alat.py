@@ -575,3 +575,32 @@ def daftar_tugas():
             print("Yang selesai udah dibersihin papai")
         elif pilih == "0":
             break
+
+def ringkasan_papai():
+    import json, os
+    from datetime import date
+    def rp(n):
+        return "Rp" + f"{int(n):,}".replace(",", ".")
+    def muat(file):
+        if os.path.exists(file):
+            with open(file) as f:
+                return json.load(f)
+        return []
+    kas = muat("kas.json")
+    saldo = sum(d["jumlah"] if d["jenis"] == "masuk" else -d["jumlah"] for d in kas)
+    hutang = muat("hutang.json")
+    total_hutang = sum(d["jumlah"] for d in hutang)
+    tugas = muat("tugas.json")
+    belum = [d["teks"] for d in tugas if not d["selesai"]]
+    print("\n==============================")
+    print("      RINGKASAN PAPAI")
+    print("==============================")
+    print(f"Tanggal        : {date.today().strftime('%d-%m-%Y')}")
+    print(f"Saldo buku kas : {rp(saldo)}")
+    print(f"Hutang piutang : {rp(total_hutang)} ({len(hutang)} catatan)")
+    print(f"Tugas belum    : {len(belum)}")
+    for t in belum:
+        print(f"  [ ] {t}")
+    print("==============================")
+    print("Semangat papai, satu-satu diberesin!")
+    input("\nTekan Enter buat balik ke menu...")
