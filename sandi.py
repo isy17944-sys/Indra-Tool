@@ -143,3 +143,25 @@ def hash_teks():
     print("MD5    :", hashlib.md5(data).hexdigest())
     print("SHA1   :", hashlib.sha1(data).hexdigest())
     print("SHA256 :", hashlib.sha256(data).hexdigest())
+
+def cek_password_bocor():
+    import getpass
+    try:
+        sandi = getpass.getpass("Ketik password (tidak kelihatan): ")
+        if not sandi:
+            print("Passwordnya kosong papai.")
+            return
+        hash_sandi = hashlib.sha1(sandi.encode()).hexdigest().upper()
+        awal, sisa = hash_sandi[:5], hash_sandi[5:]
+        url = "https://api.pwnedpasswords.com/range/" + awal
+        req = urllib.request.Request(url, headers={"User-Agent": "IndraTool"})
+        data = urllib.request.urlopen(req, timeout=10).read().decode()
+        for baris in data.splitlines():
+            akhir, jumlah = baris.split(":")
+            if akhir == sisa:
+                print("BAHAYA papai! Password ini pernah bocor", jumlah, "kali.")
+                print("Jangan dipakai lagi ya.")
+                return
+        print("AMAN papai, password ini tidak ditemukan di data bocor.")
+    except Exception as e:
+        print("Gagal cek password bocor:", e)
