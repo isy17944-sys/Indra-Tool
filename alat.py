@@ -479,3 +479,47 @@ def hitung_untung_jualan():
     else:
         print("Rugi papai, harga jualnya naikin dikit")
     input("\nTekan Enter buat balik ke menu...")
+
+def buku_kas():
+    import json, os
+    from datetime import date
+    file = "kas.json"
+    def rp(n):
+        return "Rp" + f"{int(n):,}".replace(",", ".")
+    def muat():
+        if os.path.exists(file):
+            with open(file) as f:
+                return json.load(f)
+        return []
+    def simpan(data):
+        with open(file, "w") as f:
+            json.dump(data, f, indent=2)
+    while True:
+        data = muat()
+        saldo = sum(d["jumlah"] if d["jenis"] == "masuk" else -d["jumlah"] for d in data)
+        print("\n=== BUKU KAS HARIAN ===")
+        print(f"Saldo papai sekarang: {rp(saldo)}")
+        print("1. Duit masuk")
+        print("2. Duit keluar")
+        print("3. Lihat riwayat")
+        print("0. Balik ke menu utama")
+        pilih = input("Pilih: ").strip()
+        if pilih in ("1", "2"):
+            jenis = "masuk" if pilih == "1" else "keluar"
+            try:
+                jumlah = int(input(f"Jumlah {jenis} Rp: "))
+            except:
+                print("Harus angka papai")
+                continue
+            ket = input("Keterangan: ").strip()
+            data.append({"jenis": jenis, "jumlah": jumlah, "ket": ket, "tanggal": str(date.today())})
+            simpan(data)
+            print(f"Tercatat {jenis} {rp(jumlah)} - {ket}")
+        elif pilih == "3":
+            if not data:
+                print("Belum ada riwayat papai")
+            for d in data[-20:]:
+                tanda = "+" if d["jenis"] == "masuk" else "-"
+                print(f"{d['tanggal']} {tanda}{rp(d['jumlah'])} {d['ket']}")
+        elif pilih == "0":
+            break
