@@ -400,6 +400,8 @@ def catat_hutang():
     import json, os
     from datetime import date
     file = "hutang.json"
+    def rp(n):
+        return "Rp" + f"{n:,}".replace(",", ".")
     def muat():
         if os.path.exists(file):
             with open(file) as f:
@@ -426,24 +428,24 @@ def catat_hutang():
             ket = input("Keterangan (boleh kosong): ").strip()
             data.append({"nama": nama, "jumlah": jumlah, "ket": ket, "tanggal": str(date.today())})
             simpan(data)
-            print(f"Tercatat: {nama} Rp{jumlah:,}")
+            print(f"Tercatat: {nama} {rp(jumlah)}")
         elif pilih == "2":
             if not data:
                 print("Belum ada catatan papai")
             total = 0
             for i, d in enumerate(data, 1):
-                print(f"{i}. {d['nama']} - Rp{d['jumlah']:,} - {d['tanggal']} - {d['ket']}")
+                print(f"{i}. {d['nama']} - {rp(d['jumlah'])} - {d['tanggal']} - {d['ket']}")
                 total += d['jumlah']
             if data:
-                print(f"TOTAL: Rp{total:,}")
+                print(f"TOTAL: {rp(total)}")
         elif pilih == "3":
             for i, d in enumerate(data, 1):
-                print(f"{i}. {d['nama']} - Rp{d['jumlah']:,}")
+                print(f"{i}. {d['nama']} - {rp(d['jumlah'])}")
             try:
                 no = int(input("Nomor yang lunas: "))
                 hapus = data.pop(no - 1)
                 simpan(data)
-                print(f"Lunas: {hapus['nama']} Rp{hapus['jumlah']:,}")
+                print(f"Lunas: {hapus['nama']} {rp(hapus['jumlah'])}")
             except:
                 print("Nomornya salah papai")
         elif pilih == "0":
