@@ -195,3 +195,84 @@ def cek_lokasi_api():
         print("Zona waktu:", data.get("timezone"))
     except Exception as e:
         print("Gagal ambil API:", e)
+
+def bongkar_link_pendek():
+    import urllib.request, urllib.error
+    from urllib.parse import urlparse
+    print("\n=== BONGKAR LINK PENDEK ===")
+    print("Tempel link pendeknya, mamai liatin tujuan aslinya")
+    url = input("Link: ").strip()
+    if not url:
+        print("Linknya kosong papai")
+        input("\nTekan Enter buat balik ke menu...")
+        return
+    if not url.startswith("http"):
+        url = "https://" + url
+    print(f"\nLink awal : {url}")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            akhir = r.geturl()
+            print(f"Tujuan    : {akhir}")
+            print(f"Status    : {r.status}")
+            domain = urlparse(akhir).netloc
+            print(f"Domain    : {domain}")
+            if akhir == url:
+                print("\nLink ini gak muter-muter, langsung ke tujuan")
+            else:
+                print("\nHati-hati papai, link ini ngalihin ke tempat lain!")
+            kata_bahaya = ["login", "verifikasi", "hadiah", "gratis", "dana", "ovo", "bri", "bca", "password"]
+            kena = [k for k in kata_bahaya if k in akhir.lower()]
+            if kena:
+                print(f"PERINGATAN: ada kata mencurigakan: {', '.join(kena)}")
+                print("Jangan isi password / OTP di situ ya papai!")
+    except Exception as e:
+        print(f"\nGagal dibuka papai: {e}")
+        print("Bisa jadi linknya mati atau diblokir")
+    input("\nTekan Enter buat balik ke menu...")
+
+def bongkar_link_pendek():
+    import urllib.request, urllib.error
+    from urllib.parse import urlparse, urljoin
+    print("\n=== BONGKAR LINK PENDEK ===")
+    url = input("Link: ").strip()
+    if not url:
+        print("Linknya kosong papai")
+        input("\nTekan Enter buat balik ke menu...")
+        return
+    if not url.startswith("http"):
+        url = "https://" + url
+    print(f"\nLink awal : {url}")
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    opener = urllib.request.build_opener(NoRedirect)
+    sekarang = url
+    for i in range(10):
+        try:
+            req = urllib.request.Request(sekarang, headers={"User-Agent": "Mozilla/5.0"}, method="HEAD")
+            with opener.open(req, timeout=10) as r:
+                print(f"Tujuan    : {sekarang}")
+                print(f"Status    : {r.status} (hidup)")
+                break
+        except urllib.error.HTTPError as e:
+            lokasi = e.headers.get("Location")
+            if e.code in (301,302,303,307,308) and lokasi:
+                sekarang = urljoin(sekarang, lokasi)
+                print(f"Dialihkan -> {sekarang}")
+                continue
+            print(f"Tujuan    : {sekarang}")
+            print(f"Status    : {e.code}")
+            break
+        except Exception as e:
+            print(f"Gagal papai: {e}")
+            break
+    domain = urlparse(sekarang).netloc
+    print(f"Domain akhir: {domain}")
+    if sekarang != url:
+        print("\nHati-hati, link pendek ini ngalihin ke domain di atas!")
+    kata = ["login","verifikasi","hadiah","gratis","password","otp"]
+    kena = [k for k in kata if k in sekarang.lower()]
+    if kena:
+        print(f"PERINGATAN kata mencurigakan: {', '.join(kena)}")
+    input("\nTekan Enter buat balik ke menu...")
