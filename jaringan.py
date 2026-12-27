@@ -311,3 +311,34 @@ def cek_website_down():
         print(f"Alasan  : {e}")
         print("Coba cek sinyal papai dulu, terus coba website lain")
     input("\nTekan Enter buat balik ke menu...")
+
+def cek_kecepatan_internet():
+    import urllib.request, time
+    print("\n=== CEK KECEPATAN INTERNET ===")
+    print("Download file tes 5 MB, tunggu ya papai...")
+    url = "https://speed.cloudflare.com/__down?bytes=5000000"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        mulai = time.time()
+        total = 0
+        with urllib.request.urlopen(req, timeout=30) as r:
+            while True:
+                potong = r.read(65536)
+                if not potong:
+                    break
+                total += len(potong)
+        detik = time.time() - mulai
+        mbps = (total * 8) / detik / 1000000
+        print(f"\nDownload : {total/1000000:.1f} MB dalam {detik:.1f} detik")
+        print(f"Kecepatan: {mbps:.2f} Mbps")
+        if mbps >= 20:
+            print("Kenceng papai, enak buat apa aja")
+        elif mbps >= 5:
+            print("Lumayan, YouTube HD aman")
+        elif mbps >= 1:
+            print("Pelan, sabar ya papai")
+        else:
+            print("Lemot banget, coba pindah tempat cari sinyal")
+    except Exception as e:
+        print(f"Gagal papai: {e}")
+    input("\nTekan Enter buat balik ke menu...")
