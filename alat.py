@@ -321,3 +321,29 @@ def hitung_umur():
         print("Ulang tahun berikutnya:", ultah, "lagi", (ultah - hari_ini).days, "hari")
     except Exception as e:
         print("Format salah papai, contoh 2000-01-15 :", e)
+
+def hitung_hari_target():
+    from datetime import datetime, date
+    print("\n=== HITUNG HARI MENUJU TARGET ===")
+    print("Contoh isi: 31-12-2027")
+    teks = input("Tanggal target (DD-MM-YYYY): ").strip()
+    try:
+        target = datetime.strptime(teks, "%d-%m-%Y").date()
+    except:
+        print("Formatnya salah papai, contohnya 31-12-2027 ya")
+        input("\nTekan Enter buat balik ke menu...")
+        return
+    hari_ini = date.today()
+    sisa = (target - hari_ini).days
+    print(f"\nHari ini : {hari_ini.strftime('%d-%m-%Y')}")
+    print(f"Target   : {target.strftime('%d-%m-%Y')}")
+    if sisa > 0:
+        print(f"Sisa     : {sisa} hari lagi")
+        print(f"           {sisa // 7} minggu {sisa % 7} hari")
+        print(f"           sekitar {sisa // 30} bulan")
+        print("Semangat papai, masih ada waktu buat persiapan!")
+    elif sisa == 0:
+        print("HARI INI papai! Targetnya hari ini!")
+    else:
+        print(f"Udah lewat {abs(sisa)} hari yang lalu papai")
+    input("\nTekan Enter buat balik ke menu...")
