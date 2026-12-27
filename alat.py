@@ -299,3 +299,25 @@ def bikin_qr():
         print("Isi QR:", teks)
     except Exception as e:
         print("Gagal bikin QR:", e)
+
+def hitung_umur():
+    try:
+        teks = input("Tanggal lahir (tahun-bulan-tanggal, contoh 2000-01-15): ").strip()
+        lahir = datetime.datetime.strptime(teks, "%Y-%m-%d").date()
+        hari_ini = datetime.date.today()
+        tahun = hari_ini.year - lahir.year
+        bulan = hari_ini.month - lahir.month
+        hari = hari_ini.day - lahir.day
+        if hari < 0:
+            bulan -= 1
+            hari += 30
+        if bulan < 0:
+            tahun -= 1
+            bulan += 12
+        print("Umur papai:", tahun, "tahun", bulan, "bulan", hari, "hari")
+        ultah = lahir.replace(year=hari_ini.year)
+        if ultah < hari_ini:
+            ultah = ultah.replace(year=hari_ini.year + 1)
+        print("Ulang tahun berikutnya:", ultah, "lagi", (ultah - hari_ini).days, "hari")
+    except Exception as e:
+        print("Format salah papai, contoh 2000-01-15 :", e)
