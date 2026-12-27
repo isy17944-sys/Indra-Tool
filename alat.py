@@ -373,3 +373,25 @@ def backup_tool():
     print(f"File backup: {nama_zip} ({ukuran:.1f} KB)")
     print("Simpan file ini juga di luar Termux ya, misal kirim ke WA sendiri")
     input("\nTekan Enter buat balik ke menu...")
+
+def bikin_link_wa():
+    from urllib.parse import quote
+    print("\n=== BIKIN LINK WA JUALAN ===")
+    nomor = input("Nomor WA (contoh 081234567890): ").strip()
+    angka = "".join(c for c in nomor if c.isdigit())
+    if angka.startswith("0"):
+        angka = "62" + angka[1:]
+    if len(angka) < 10:
+        print("Nomornya kependekan papai, cek lagi ya")
+        input("\nTekan Enter buat balik ke menu...")
+        return
+    pesan = input("Pesan otomatis (contoh: Halo, saya mau tanya): ").strip()
+    if pesan:
+        link = f"https://wa.me/{angka}?text={quote(pesan)}"
+    else:
+        link = f"https://wa.me/{angka}"
+    print(f"\nNomor : +{angka}")
+    print(f"Link  : {link}")
+    print("\nCopy link itu, tempel di status WA / TikTok / Facebook papai.")
+    print("Orang klik, langsung masuk chat papai, pesannya udah keisi sendiri.")
+    input("\nTekan Enter buat balik ke menu...")
