@@ -276,3 +276,38 @@ def bongkar_link_pendek():
     if kena:
         print(f"PERINGATAN kata mencurigakan: {', '.join(kena)}")
     input("\nTekan Enter buat balik ke menu...")
+
+def cek_website_down():
+    import urllib.request, urllib.error, time
+    print("\n=== CEK WEBSITE DOWN ===")
+    url = input("Website (contoh google.com): ").strip()
+    if not url:
+        print("Kosong papai")
+        input("\nTekan Enter buat balik ke menu...")
+        return
+    if not url.startswith("http"):
+        url = "https://" + url
+    print(f"\nNgecek {url} ...")
+    mulai = time.time()
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            detik = time.time() - mulai
+            print(f"Status  : HIDUP ({r.status})")
+            print(f"Respon  : {detik:.2f} detik")
+            if detik < 1:
+                print("Cepet banget papai")
+            elif detik < 3:
+                print("Normal")
+            else:
+                print("Lambat, bisa websitenya berat atau sinyal papai")
+    except urllib.error.HTTPError as e:
+        detik = time.time() - mulai
+        print(f"Status  : HIDUP tapi error {e.code}")
+        print(f"Respon  : {detik:.2f} detik")
+        print("Servernya jawab, jadi bukan down total")
+    except Exception as e:
+        print(f"Status  : DOWN / gak bisa dijangkau")
+        print(f"Alasan  : {e}")
+        print("Coba cek sinyal papai dulu, terus coba website lain")
+    input("\nTekan Enter buat balik ke menu...")
