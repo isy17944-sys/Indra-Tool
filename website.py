@@ -1106,3 +1106,28 @@ def pemburu_tls_rpt():
     print(f"\nHasil: {len(ada)} ada, {len(tidak)} gak ada")
     if tidak:
         print("Gak dapet laporan email gagal:", ", ".join(tidak))
+
+def cek_bimi():
+    import urllib.request, urllib.parse, json
+    print("\n=== CEK BIMI ===")
+    domain = input("Domain (contoh google.com): ").strip().lower()
+    if not domain:
+        print("Domain kosong papai")
+        return
+    try:
+        url = "https://cloudflare-dns.com/dns-query?" + urllib.parse.urlencode({"name": f"default._bimi.{domain}", "type": "TXT"})
+        req = urllib.request.Request(url, headers={"accept": "application/dns-json"})
+        data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+        ketemu = False
+        for j in data.get("Answer", []):
+            if "BIMI1" in j.get("data",""):
+                ketemu = True
+                print("✅ BIMI ketemu:", j["data"])
+        if ketemu:
+            print(f"\n✅ ADA BIMI di {domain}")
+            print("Logo resminya muncul di email, DMARC-nya ketat")
+        else:
+            print(f"\n⚠️ GAK ADA BIMI di {domain}")
+            print("Logo email belum terdaftar resmi")
+    except Exception as e:
+        print("Gagal dicek:", e)
