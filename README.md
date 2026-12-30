@@ -1,11 +1,27 @@
-# INDRA-TOOL v19
+# INDRA-TOOL
 
-Tool keamanan dan jaringan buatan Indra, ditulis pake Python di Termux.
+Tool Python 100 menu, dibikin satu-satu di Termux dari HP.
 
-## Fitur
-- 53 menu: cek IP, port, SSL, header, subdomain, hash, dan lain-lain
-- Class Target dengan laporan JSON dan SQLite
-- API lokasi IP dan cuaca Pematangsiantar
+## Isinya apa aja?
+
+- **Keamanan**: cek link, cek IP domain, whois, scan port, cek SSL, cek password bocor
+- **Jualan**: hitung untung, buku kas harian, catatan hutang piutang, hitung kembalian, hitung diskon, bikin link WA jualan
+- **Alat harian**: cuaca, gempa, kurs dolar, harga emas, harga Bitcoin, QR code, terjemah, motivasi hari ini
+- **Dan 70+ menu lainnya**
 
 ## Cara jalanin
-python indra_v19.py
+
+Di Termux:
+
+    pkg install python git
+    git clone https://github.com/isy17944-sys/Indra-Tool.git
+    cd Indra-Tool
+    python indra_v19.py
+
+Terus pilih nomor menunya.
+
+## Tentang
+
+Dibuat oleh Indra.
+Menu 100 selesai tanggal 30-12-2026.
+Dari menu 1 sampe 100, satu-satu, gak berhenti.
