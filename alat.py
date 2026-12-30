@@ -740,3 +740,16 @@ def hitung_cicilan():
         print(f"Per bulan: Rp{per_bulan:,.0f} selama {bulan} bulan")
     except:
         print("Input salah, angka aja papai")
+
+def hitung_gaji():
+    print("\n=== HITUNG GAJI ===")
+    try:
+        per_hari = float(input("Gaji per hari Rp: ").replace(".","").replace(",",""))
+        hari = int(input("Kerja berapa hari: "))
+        lembur = float(input("Uang lembur total Rp (0 kalau gak ada): ").replace(".","").replace(",",""))
+        total = per_hari * hari + lembur
+        print(f"Per hari : Rp{per_hari:,.0f} x {hari} hari")
+        print(f"Lembur   : Rp{lembur:,.0f}")
+        print(f"TOTAL    : Rp{total:,.0f}")
+    except:
+        print("Input salah, angka aja papai")
