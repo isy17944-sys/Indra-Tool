@@ -1158,3 +1158,47 @@ def pemburu_bimi():
     print(f"\nHasil: {len(ada)} ada, {len(tidak)} gak ada")
     if ada:
         print("Logo email resmi:", ", ".join(ada))
+
+def laporan_email_final():
+    import urllib.request, urllib.parse, json
+    print("\n=== LAPORAN EMAIL FINAL ===")
+    domain = input("Domain (contoh google.com): ").strip().lower()
+    if not domain:
+        print("Domain kosong papai")
+        return
+    def txt(nama):
+        try:
+            url = "https://cloudflare-dns.com/dns-query?" + urllib.parse.urlencode({"name": nama, "type": "TXT"})
+            req = urllib.request.Request(url, headers={"accept": "application/dns-json"})
+            data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+            return " ".join(j.get("data","") for j in data.get("Answer", []))
+        except Exception:
+            return ""
+    skor = 0
+    cek = [
+        ("SPF", "v=spf1" in txt(domain)),
+        ("DMARC", "DMARC1" in txt(f"_dmarc.{domain}")),
+        ("MTA-STS", "STSv1" in txt(f"_mta-sts.{domain}")),
+        ("TLS-RPT", "TLSRPTv1" in txt(f"_smtp._tls.{domain}")),
+        ("BIMI", "BIMI1" in txt(f"default._bimi.{domain}")),
+    ]
+    dkim = False
+    for sel in ["20230601","20210112","google","default","selector1","selector2","k1"]:
+        isi = txt(f"{sel}._domainkey.{domain}")
+        if "DKIM1" in isi or "p=" in isi:
+            dkim = True
+            break
+    cek.insert(2, ("DKIM", dkim))
+    for nama, ada in cek:
+        print(f"{'✅' if ada else '⚠️'} {nama}: {'ADA' if ada else 'GAK ADA'}")
+        if ada:
+            skor += 1
+    print(f"\nSkor email {domain}: {skor}/6")
+    if skor == 6:
+        print("SEMPURNA, emailnya kelas raksasa")
+    elif skor >= 4:
+        print("Bagus, tinggal dikit lagi")
+    elif skor >= 2:
+        print("Separuh, masih rawan dipalsu")
+    else:
+        print("Lemah, gampang banget dipalsu")
