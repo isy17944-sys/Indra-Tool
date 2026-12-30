@@ -925,3 +925,14 @@ def konversi_suhu():
         print(f"{suhu:g} C = {suhu+273.15:g} K")
     else:
         print("Pilihan gak ada papai")
+
+def undian_acak():
+    import random
+    print("\n=== UNDIAN ACAK ===")
+    teks = input("Nama-nama, pisah koma: ")
+    nama = [n.strip() for n in teks.split(",") if n.strip()]
+    if not nama:
+        print("Namanya kosong papai")
+        return
+    print(f"Peserta: {len(nama)} orang")
+    print(f"Pemenangnya: {random.choice(nama)} 🎉")
