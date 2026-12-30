@@ -468,3 +468,22 @@ def skor_keamanan():
         skor += ada
         print(f"{'[ADA] ' if ada else '[GAK ADA]'} {nama}")
     print(f"\nSkor: {skor}/5")
+
+def sisa_ssl():
+    import ssl, socket
+    from datetime import datetime, timezone
+    print("\n=== CEK SISA UMUR SSL ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    try:
+        ctx = ssl.create_default_context()
+        with socket.create_connection((domain, 443), timeout=10) as sock:
+            with ctx.wrap_socket(sock, server_hostname=domain) as ss:
+                cert = ss.getpeercert()
+        habis = datetime.strptime(cert["notAfter"], "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
+        sisa = (habis - datetime.now(timezone.utc)).days
+        print(f"Habis tanggal: {habis.date()}")
+        print(f"Sisa: {sisa} hari")
+        print("Masih aman papai" if sisa > 30 else "Udah mau habis, hati-hati papai")
+    except Exception as e:
+        print(f"Gagal cek papai: {e}")
