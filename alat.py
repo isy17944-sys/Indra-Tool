@@ -1003,3 +1003,10 @@ def hitung_kata():
     print(f"Jumlah kata: {len(kata)}")
     print(f"Jumlah huruf: {len(teks.replace(' ', ''))}")
     print(f"Kebalikannya: {teks[::-1]}")
+
+def cek_angka():
+    print("\n=== CEK ANGKA ===")
+    n = int(input("Angkanya: "))
+    print("Genap" if n % 2 == 0 else "Ganjil")
+    prima = n > 1 and all(n % i != 0 for i in range(2, int(n**0.5)+1))
+    print("Prima" if prima else "Bukan prima")
