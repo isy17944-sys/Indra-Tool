@@ -847,3 +847,33 @@ def cek_caa():
         print("\nYang namanya disebut di atas, cuma mereka yang boleh nerbitin sertifikatnya.")
     except Exception as e:
         print(f"❌ Gagal cek: {e}")
+
+def pemburu_caa():
+    print("\n=== PEMBURU CAA ===")
+    print("Nyari website yang punya CAA record...\n")
+    daftar = ["moc.kited", "moc.sapmok", "moc.swennubirt", "moc.aidepokot", "moc.kapalakub", "moc.akolevart", "moc.ilbilb", "moc.kejog", "di.anad", "di.ovo", "di.oc.acb", "di.oc.irb", "di.oc.eepohs", "moc.buhtig", "moc.elgoog"]
+    punya = 0
+    belum = 0
+    gagal = 0
+    for terbalik in daftar:
+        domain = terbalik[::-1]
+        for percobaan in range(3):
+            try:
+                with urllib.request.urlopen(f"https://dns.google/resolve?name={domain}&type=CAA", timeout=10) as r:
+                    caa = json.load(r).get("Answer", [])
+                if caa:
+                    print(f"{domain:<18} ✅ ADA {caa[0]['data']}")
+                    punya += 1
+                else:
+                    print(f"{domain:<18} ⚠️ belum punya")
+                    belum += 1
+                break
+            except Exception as e:
+                if percobaan == 2:
+                    print(f"{domain:<18} ❌ gagal 3x: {e}")
+                    gagal += 1
+                else:
+                    time.sleep(1)
+        time.sleep(1)
+    print(f"\nHasil: {punya} punya, {belum} belum, {gagal} gagal dari {len(daftar)} website")
+    print("Selesai berburu papai 🔥")
