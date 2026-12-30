@@ -676,3 +676,24 @@ def bagi_tagihan():
         print(f"Per orang: Rp{per:,.0f}")
     except:
         print("Input salah, angka aja papai")
+
+def konversi_satuan():
+    print("\n=== KONVERSI SATUAN ===")
+    print("1. Km ke Meter")
+    print("2. Meter ke Km")
+    print("3. Kg ke Gram")
+    print("4. Gram ke Kg")
+    print("5. Celcius ke Fahrenheit")
+    print("6. Jam ke Menit")
+    pilih = input("Pilih 1-6: ").strip()
+    try:
+        nilai = float(input("Masukkan nilai: "))
+        if pilih == "1": print(f"{nilai} km = {nilai*1000:,.0f} meter")
+        elif pilih == "2": print(f"{nilai} meter = {nilai/1000} km")
+        elif pilih == "3": print(f"{nilai} kg = {nilai*1000:,.0f} gram")
+        elif pilih == "4": print(f"{nilai} gram = {nilai/1000} kg")
+        elif pilih == "5": print(f"{nilai} C = {nilai*9/5+32} F")
+        elif pilih == "6": print(f"{nilai} jam = {nilai*60:,.0f} menit")
+        else: print("Pilihan salah papai")
+    except:
+        print("Input salah, angka aja papai")
