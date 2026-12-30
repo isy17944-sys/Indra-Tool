@@ -627,7 +627,7 @@ def cek_cors():
     domain = input("Domain (contoh google.com): ").strip()
     domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
     try:
-        req = urllib.request.Request("https://" + domain, headers={"User-Agent": "Mozilla/5.0", "Origin": "https://contoh-jahat.com"})
+        req = urllib.request.Request("https://" + domain, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36", "Accept": "text/html,application/xhtml+xml", "Accept-Language": "id-ID,id;q=0.9,en;q=0.8", "Origin": "https://example.com"})
         with urllib.request.urlopen(req, timeout=10) as r:
             header = {k.lower(): v for k, v in r.headers.items()}
     except Exception as e:
@@ -648,7 +648,7 @@ def laporan_final():
     domain = input("Domain (contoh google.com): ").strip()
     domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
     try:
-        req = urllib.request.Request("https://" + domain, headers={"User-Agent": "Mozilla/5.0", "Origin": "https://contoh-jahat.com"})
+        req = urllib.request.Request("https://" + domain, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36", "Accept": "text/html,application/xhtml+xml", "Accept-Language": "id-ID,id;q=0.9,en;q=0.8", "Origin": "https://example.com"})
         with urllib.request.urlopen(req, timeout=10) as r:
             header = {k.lower(): v for k, v in r.headers.items()}
             cookies = r.headers.get_all("Set-Cookie") or []
