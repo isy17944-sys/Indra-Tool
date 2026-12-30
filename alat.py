@@ -1033,3 +1033,15 @@ def hitung_diskon():
     potongan = harga * diskon / 100
     print(f"Potongan: Rp{potongan:,.0f}".replace(",", "."))
     print(f"Bayar: Rp{harga-potongan:,.0f}".replace(",", "."))
+
+def motivasi_hari_ini():
+    import random
+    kata = [
+        "Pelan-pelan asal jalan, papai pasti sampai.",
+        "Hari ini capek, besok jadi cerita bangga.",
+        "Gak usah bandingin sama orang, bandingin sama papai kemarin.",
+        "Satu menu lagi, satu langkah lagi.",
+        "Yang penting gak berhenti.",
+    ]
+    print("\n=== MOTIVASI HARI INI ===")
+    print(random.choice(kata))
