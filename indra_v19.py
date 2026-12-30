@@ -29,7 +29,7 @@ while True:
     for judul, awal, akhir in kategori:
         print("\033[92m╠" + "═" * lebar + "╣\033[0m")
         print("║ \033[93m" + judul[:lebar-2].ljust(lebar-2) + "\033[0m ║")
-        print("║ " + "─" * (lebar-4) + " ║")
+        print("║ " + "─" * (lebar-2) + " ║")
         for nomor, nama in menu[awal:akhir]:
             polos = f"[{nomor:>3}] {nama}"[:lebar-2]
             teks = f"\033[96m[{nomor:>3}]\033[0m {nama}" 
