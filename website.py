@@ -441,3 +441,30 @@ def cek_email():
         print("Kesimpulan: email ini masuk akal / valid")
     except Exception:
         print("Domain tidak ketemu, email kemungkinan palsu")
+
+def skor_keamanan():
+    import urllib.request
+    print("\n=== SKOR KEAMANAN WEBSITE ===")
+    url = input("Alamat website (contoh https://example.com): ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            header = {k.lower(): v for k, v in r.headers.items()}
+    except Exception as e:
+        print(f"Gagal buka websitenya papai: {e}")
+        return
+    cek = {
+        "Strict-Transport-Security (HSTS)": "strict-transport-security",
+        "Content-Security-Policy (CSP)": "content-security-policy",
+        "X-Frame-Options (anti klikjacking)": "x-frame-options",
+        "X-Content-Type-Options": "x-content-type-options",
+        "Referrer-Policy": "referrer-policy",
+    }
+    skor = 0
+    for nama, kunci in cek.items():
+        ada = kunci in header
+        skor += ada
+        print(f"{'[ADA] ' if ada else '[GAK ADA]'} {nama}")
+    print(f"\nSkor: {skor}/5")
