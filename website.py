@@ -601,3 +601,22 @@ def cek_info_server():
             print(f"BOCOR {kunci}: {header[kunci]}")
         else:
             print(f"Aman, {kunci} disembunyiin")
+
+def cek_spf_dmarc():
+    import urllib.request, json
+    print("\n=== CEK SPF & DMARC EMAIL ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    def txt(nama):
+        url = f"https://dns.google/resolve?name={nama}&type=TXT"
+        with urllib.request.urlopen(url, timeout=10) as r:
+            data = json.load(r)
+        return [a["data"] for a in data.get("Answer", [])]
+    try:
+        spf = [t for t in txt(domain) if "v=spf1" in t]
+        dmarc = [t for t in txt("_dmarc." + domain) if "v=DMARC1" in t]
+    except Exception as e:
+        print(f"Gagal cek papai: {e}")
+        return
+    print("SPF:", spf[0] if spf else "GAK ADA, email bisa dipalsuin papai")
+    print("DMARC:", dmarc[0] if dmarc else "GAK ADA, email bisa dipalsuin papai")
