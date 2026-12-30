@@ -877,3 +877,15 @@ def hitung_zakat():
     zakat = gaji * 0.025
     print(f"Zakat 2,5%: Rp{zakat:,.0f}".replace(",", "."))
     print(f"Sisa bersih: Rp{gaji-zakat:,.0f}".replace(",", "."))
+
+def timer_mundur():
+    import time
+    print("\n=== TIMER HITUNG MUNDUR ===")
+    menit = float(input("Berapa menit: "))
+    detik = int(menit * 60)
+    while detik > 0:
+        m, s = divmod(detik, 60)
+        print(f"\rSisa: {m:02d}:{s:02d} ", end="")
+        time.sleep(1)
+        detik -= 1
+    print("\rSelesai papai! Waktunya habis 🔔")
