@@ -235,7 +235,7 @@ def cek_umur_domain():
         if not dibuat:
             print("[-] Tanggal dibuat tidak ditemukan")
             return
-        tgl = datetime.fromisoformat(dibuat.replace("Z", "+00:00"))
+        tgl = datetime.fromisoformat(dibuat.replace("Z", "+00:00").replace("z", "+00:00"))
         umur = (datetime.now(timezone.utc) - tgl).days
         print(f"[+] Domain dibuat: {tgl.date()}")
         print(f"[+] Umur domain: {umur} hari ({umur//365} tahun)")
@@ -699,6 +699,19 @@ def cek_security_txt():
                 for baris in isi.splitlines():
                     if baris.strip():
                         print(baris.strip())
+                for baris in isi.splitlines():
+                    if baris.lower().startswith("expires:"):
+                        tgl = baris.split(":", 1)[1].strip().replace("Z", "+00:00").replace("z", "+00:00")
+                        try:
+                            from datetime import datetime, timezone
+                            habis = datetime.fromisoformat(tgl)
+                            sisa = (habis - datetime.now(timezone.utc)).days
+                            if sisa < 0:
+                                print(f"\nPERINGATAN papai: security.txt ini UDAH KEDALUWARSA {-sisa} hari lalu")
+                            else:
+                                print(f"\nMasih aktif papai, sisa {sisa} hari lagi")
+                        except Exception:
+                            pass
                 print("\nItu kontak buat lapor celah papai 🔥")
                 return
         except Exception:
