@@ -487,3 +487,27 @@ def sisa_ssl():
         print("Masih aman papai" if sisa > 30 else "Udah mau habis, hati-hati papai")
     except Exception as e:
         print(f"Gagal cek papai: {e}")
+
+def cek_cookie():
+    import urllib.request
+    print("\n=== CEK COOKIE KEAMANAN ===")
+    url = input("Alamat website (contoh https://google.com): ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            cookies = r.headers.get_all("Set-Cookie") or []
+    except Exception as e:
+        print(f"Gagal buka websitenya papai: {e}")
+        return
+    if not cookies:
+        print("Website ini gak ngasih cookie papai")
+        return
+    for c in cookies:
+        nama = c.split("=")[0]
+        bawah = c.lower()
+        print(f"\nCookie: {nama}")
+        print(" Secure:", "ADA" if "secure" in bawah else "GAK ADA")
+        print(" HttpOnly:", "ADA" if "httponly" in bawah else "GAK ADA")
+        print(" SameSite:", "ADA" if "samesite" in bawah else "GAK ADA")
