@@ -931,3 +931,32 @@ def pemburu_dnssec():
     print(f"\nHasil: {len(aktif)} aktif, {len(tidak)} tidak aktif")
     if tidak:
         print("Rawan DNS palsu:", ", ".join(tidak))
+
+def cek_dkim():
+    import urllib.request, urllib.parse, json
+    print("\n=== CEK DKIM ===")
+    domain = input("Domain (contoh google.com): ").strip().lower()
+    if not domain:
+        print("Domain kosong papai")
+        return
+    selector = ["20230601", "20210112", "20161025", "google", "default", "selector1", "selector2", "k1", "mail", "dkim", "s1"]
+    ketemu = []
+    for sel in selector:
+        nama = f"{sel}._domainkey.{domain}"
+        try:
+            url = "https://cloudflare-dns.com/dns-query?" + urllib.parse.urlencode({"name": nama, "type": "TXT"})
+            req = urllib.request.Request(url, headers={"accept": "application/dns-json"})
+            data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+            jawab = data.get("Answer", [])
+            for j in jawab:
+                if "DKIM1" in j.get("data", "") or "p=" in j.get("data", ""):
+                    print(f"✅ DKIM ketemu selector: {sel}")
+                    ketemu.append(sel)
+        except Exception:
+            pass
+    if ketemu:
+        print(f"\n✅ ADA DKIM di {domain} selector: {', '.join(ketemu)}")
+        print("Emailnya ada tanda tangan, susah dipalsu")
+    else:
+        print(f"\n⚠️ GAK KETEMU DKIM di {domain}")
+        print("Selector umum kosong, email rawan dipalsu")
