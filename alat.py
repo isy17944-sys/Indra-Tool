@@ -818,3 +818,35 @@ def stok_barang():
             print(f"Sisa {nama}: {data[nama]}")
         else:
             print("Barang gak ada papai")
+
+def daftar_belanja():
+    import json, os
+    file = "belanja.json"
+    data = json.load(open(file)) if os.path.exists(file) else []
+    print("\n=== DAFTAR BELANJA ===")
+    print("1. Lihat daftar")
+    print("2. Tambah belanjaan")
+    print("3. Tandai udah kebeli")
+    pilih = input("Pilih 1-3: ")
+    if pilih == "1":
+        if not data:
+            print("Daftar kosong papai")
+        for i, item in enumerate(data, 1):
+            tanda = "x" if item["sudah"] else " "
+            print(f"{i}. [{tanda}] {item['nama']}")
+    elif pilih == "2":
+        nama = input("Mau beli apa: ")
+        data.append({"nama": nama, "sudah": False})
+        json.dump(data, open(file, "w"))
+        print(f"Masuk daftar: {nama}")
+    elif pilih == "3":
+        for i, item in enumerate(data, 1):
+            tanda = "x" if item["sudah"] else " "
+            print(f"{i}. [{tanda}] {item['nama']}")
+        nomor = int(input("Nomor yang udah kebeli: "))
+        if 1 <= nomor <= len(data):
+            data[nomor-1]["sudah"] = True
+            json.dump(data, open(file, "w"))
+            print(f"Kecentang: {data[nomor-1]['nama']}")
+        else:
+            print("Nomornya gak ada papai")
