@@ -661,15 +661,18 @@ def laporan_final():
     print(f"Cookie: {len(cookies)}")
     print("Server:", header.get("server", "disembunyiin"))
     print("CORS:", header.get("access-control-allow-origin", "aman, gak dibuka"))
-    try:
-        ctx = ssl.create_default_context()
-        with socket.create_connection((domain, 443), timeout=10) as sock:
-            with ctx.wrap_socket(sock, server_hostname=domain) as ss:
-                cert = ss.getpeercert()
-        habis = datetime.strptime(cert["notAfter"], "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
-        print(f"SSL sisa: {(habis - datetime.now(timezone.utc)).days} hari")
-    except Exception:
-        print("SSL: gagal dicek")
+    for percobaan in range(3):
+        try:
+            ctx = ssl.create_default_context()
+            with socket.create_connection((domain, 443), timeout=10) as sock:
+                with ctx.wrap_socket(sock, server_hostname=domain) as ss:
+                    cert = ss.getpeercert()
+            habis = datetime.strptime(cert["notAfter"], "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
+            print(f"SSL sisa: {(habis - datetime.now(timezone.utc)).days} hari")
+            break
+        except Exception:
+            if percobaan == 2:
+                print("SSL: gagal dicek (udah coba 3x)")
     def txt(nama):
         with urllib.request.urlopen(f"https://dns.google/resolve?name={nama}&type=TXT", timeout=10) as r:
             return [a["data"] for a in json.load(r).get("Answer", [])]
