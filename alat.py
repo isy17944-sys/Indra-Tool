@@ -753,3 +753,17 @@ def hitung_gaji():
         print(f"TOTAL    : Rp{total:,.0f}")
     except:
         print("Input salah, angka aja papai")
+
+def hitung_bbm():
+    print("\n=== HITUNG BBM ===")
+    try:
+        jarak = float(input("Jarak perjalanan km: "))
+        konsumsi = float(input("Motor 1 liter bisa berapa km (contoh 40): "))
+        harga = float(input("Harga BBM per liter Rp: ").replace(".","").replace(",",""))
+        liter = jarak / konsumsi
+        biaya = liter * harga
+        print(f"Jarak : {jarak} km")
+        print(f"Butuh : {liter:.2f} liter")
+        print(f"Biaya : Rp{biaya:,.0f}")
+    except:
+        print("Input salah, angka aja papai")
