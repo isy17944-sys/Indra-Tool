@@ -767,3 +767,24 @@ def hitung_bbm():
         print(f"Biaya : Rp{biaya:,.0f}")
     except:
         print("Input salah, angka aja papai")
+
+def nomor_penting():
+    import json, os
+    file = "nomor_penting.json"
+    data = json.load(open(file)) if os.path.exists(file) else []
+    print("\n=== NOMOR PENTING ===")
+    print("1. Lihat daftar")
+    print("2. Tambah nomor")
+    pilih = input("Pilih 1-2: ").strip()
+    if pilih == "1":
+        if not data: print("Belum ada nomor papai")
+        for i, d in enumerate(data, 1):
+            print(f"{i}. {d['nama']} - {d['nomor']}")
+    elif pilih == "2":
+        nama = input("Nama: ").strip()
+        nomor = input("Nomor HP: ").strip()
+        data.append({"nama": nama, "nomor": nomor})
+        json.dump(data, open(file, "w"))
+        print(f"Tersimpan: {nama} - {nomor}")
+    else:
+        print("Pilihan salah papai")
