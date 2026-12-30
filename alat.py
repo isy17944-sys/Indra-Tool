@@ -983,3 +983,15 @@ def hitung_kembalian():
         print(f"Kurang Rp{total-bayar:,.0f} papai".replace(",", "."))
     else:
         print(f"Kembaliannya: Rp{bayar-total:,.0f}".replace(",", "."))
+
+def hitung_rata():
+    print("\n=== HITUNG RATA-RATA ===")
+    teks = input("Angka-angka, pisah koma: ")
+    angka = [float(a) for a in teks.split(",") if a.strip()]
+    if not angka:
+        print("Angkanya kosong papai")
+        return
+    print(f"Jumlah data: {len(angka)}")
+    print(f"Rata-rata: {sum(angka)/len(angka):g}")
+    print(f"Paling gede: {max(angka):g}")
+    print(f"Paling kecil: {min(angka):g}")
