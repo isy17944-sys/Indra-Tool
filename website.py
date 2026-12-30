@@ -1079,3 +1079,30 @@ def cek_tls_rpt():
             print("Pemiliknya gak tau kalo emailnya gagal aman")
     except Exception as e:
         print("Gagal dicek:", e)
+
+def pemburu_tls_rpt():
+    import urllib.request, urllib.parse, json
+    print("\n=== PEMBURU TLS-RPT ===")
+    print("Cek banyak domain sekaligus...\n")
+    daftar = ["google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id","detik.com","kompas.com","bca.co.id","bri.co.id","gojek.com"]
+    ada, tidak = [], []
+    for domain in daftar:
+        ketemu = False
+        try:
+            url = "https://cloudflare-dns.com/dns-query?" + urllib.parse.urlencode({"name": f"_smtp._tls.{domain}", "type": "TXT"})
+            req = urllib.request.Request(url, headers={"accept": "application/dns-json"})
+            data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+            for j in data.get("Answer", []):
+                if "TLSRPTv1" in j.get("data",""):
+                    ketemu = True
+        except Exception:
+            pass
+        if ketemu:
+            print(f"[ADA TLS-RPT]   {domain}")
+            ada.append(domain)
+        else:
+            print(f"[GAK ADA]       {domain}")
+            tidak.append(domain)
+    print(f"\nHasil: {len(ada)} ada, {len(tidak)} gak ada")
+    if tidak:
+        print("Gak dapet laporan email gagal:", ", ".join(tidak))
