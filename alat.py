@@ -788,3 +788,33 @@ def nomor_penting():
         print(f"Tersimpan: {nama} - {nomor}")
     else:
         print("Pilihan salah papai")
+
+def stok_barang():
+    import json, os
+    file = "stok.json"
+    data = json.load(open(file)) if os.path.exists(file) else {}
+    print("\n=== STOK BARANG ===")
+    print("1. Lihat stok")
+    print("2. Tambah barang")
+    print("3. Kurangin stok")
+    pilih = input("Pilih 1-3: ")
+    if pilih == "1":
+        if not data:
+            print("Stok kosong papai")
+        for nama, jml in data.items():
+            print(f"- {nama}: {jml}")
+    elif pilih == "2":
+        nama = input("Nama barang: ").lower()
+        jml = int(input("Jumlah tambah: "))
+        data[nama] = data.get(nama, 0) + jml
+        json.dump(data, open(file, "w"))
+        print(f"Tersimpan: {nama} jadi {data[nama]}")
+    elif pilih == "3":
+        nama = input("Nama barang: ").lower()
+        jml = int(input("Jumlah keluar: "))
+        if nama in data:
+            data[nama] = max(0, data[nama] - jml)
+            json.dump(data, open(file, "w"))
+            print(f"Sisa {nama}: {data[nama]}")
+        else:
+            print("Barang gak ada papai")
