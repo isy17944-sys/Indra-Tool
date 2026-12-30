@@ -748,3 +748,34 @@ def pemburu_security():
                 pass
         print(f"{domain:<18} {hasil}")
     print("\nSelesai berburu papai 🔥")
+
+def cek_http_https():
+    print("\n=== CEK HTTP KE HTTPS ===")
+    domain = input("Domain (contoh: detik.com): ").strip()
+    domain = domain.replace("https://", "").replace("http://", "").strip("/")
+    if not domain:
+        print("Domain kosong papai")
+        return
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    opener = urllib.request.build_opener(NoRedirect)
+    req = urllib.request.Request("http://" + domain, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"})
+    print(f"\nBuka http://{domain} ...")
+    try:
+        r = opener.open(req, timeout=10)
+        print(f"Status: {r.status}")
+        print("⚠️ TIDAK pindah ke HTTPS, masih kebuka di HTTP!")
+        print("Artinya data bisa disadap di tengah jalan.")
+    except urllib.error.HTTPError as e:
+        tujuan = e.headers.get("Location", "")
+        print(f"Status: {e.code}")
+        print(f"Dipindah ke: {tujuan}")
+        if tujuan.startswith("https://"):
+            print("✅ AMAN, otomatis pindah ke HTTPS")
+        elif tujuan:
+            print("⚠️ Pindah, tapi BUKAN ke HTTPS!")
+        else:
+            print("⚠️ Ditolak, tapi gak dikasih tau pindah ke mana")
+    except Exception as e:
+        print(f"❌ Gagal buka: {e}")
