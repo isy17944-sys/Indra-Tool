@@ -511,3 +511,38 @@ def cek_cookie():
         print(" Secure:", "ADA" if "secure" in bawah else "GAK ADA")
         print(" HttpOnly:", "ADA" if "httponly" in bawah else "GAK ADA")
         print(" SameSite:", "ADA" if "samesite" in bawah else "GAK ADA")
+
+def laporan_lengkap_v2():
+    import urllib.request, ssl, socket
+    from datetime import datetime, timezone
+    print("\n=== LAPORAN KEAMANAN LENGKAP v2 ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    url = "https://" + domain
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            header = {k.lower(): v for k, v in r.headers.items()}
+            cookies = r.headers.get_all("Set-Cookie") or []
+            print(f"\nStatus: {r.status} OK")
+    except Exception as e:
+        print(f"Gagal buka websitenya papai: {e}")
+        return
+    cek = ["strict-transport-security", "content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy"]
+    skor = sum(1 for k in cek if k in header)
+    print(f"Skor header keamanan: {skor}/5")
+    print(f"Cookie: {len(cookies)}")
+    for c in cookies:
+        bawah = c.lower()
+        aman = all(x in bawah for x in ["secure", "httponly", "samesite"])
+        print(f" - {c.split('=')[0]}: {'AMAN' if aman else 'KURANG AMAN'}")
+    try:
+        ctx = ssl.create_default_context()
+        with socket.create_connection((domain, 443), timeout=10) as sock:
+            with ctx.wrap_socket(sock, server_hostname=domain) as ss:
+                cert = ss.getpeercert()
+        habis = datetime.strptime(cert["notAfter"], "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
+        print(f"SSL sisa: {(habis - datetime.now(timezone.utc)).days} hari")
+    except Exception as e:
+        print(f"SSL gagal dicek: {e}")
+    print("\nLaporan selesai papai")
