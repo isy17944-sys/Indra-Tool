@@ -583,3 +583,21 @@ def cek_https():
         print("AMAN, otomatis pindah ke HTTPS papai" if akhir.startswith("https") else "BAHAYA, masih HTTP polos papai")
     except Exception as e:
         print(f"Gagal cek papai: {e}")
+
+def cek_info_server():
+    import urllib.request
+    print("\n=== CEK INFO SERVER BOCOR ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    try:
+        req = urllib.request.Request("https://" + domain, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            header = {k.lower(): v for k, v in r.headers.items()}
+    except Exception as e:
+        print(f"Gagal buka websitenya papai: {e}")
+        return
+    for kunci in ["server", "x-powered-by", "x-aspnet-version", "x-generator"]:
+        if kunci in header:
+            print(f"BOCOR {kunci}: {header[kunci]}")
+        else:
+            print(f"Aman, {kunci} disembunyiin")
