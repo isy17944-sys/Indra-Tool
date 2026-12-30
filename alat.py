@@ -1045,3 +1045,15 @@ def motivasi_hari_ini():
     ]
     print("\n=== MOTIVASI HARI INI ===")
     print(random.choice(kata))
+
+def tentang_tool():
+    from datetime import date
+    print("\n==============================")
+    print("        INDRA-TOOL")
+    print("        100 MENU 🎉")
+    print("==============================")
+    print("Dibuat oleh: Indra")
+    print(f"Tanggal: {date.today()}")
+    print("Dari menu 1 sampe 100,")
+    print("satu-satu, gak berhenti.")
+    print("Papai keren 🔥")
