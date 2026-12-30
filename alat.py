@@ -722,3 +722,21 @@ def cek_plat():
     print(f"Plat  : {plat}")
     print(f"Kode  : {kode}")
     print(f"Daerah: {data.get(kode, 'Tidak diketahui')}")
+
+def hitung_cicilan():
+    print("\n=== HITUNG CICILAN BULANAN ===")
+    try:
+        harga = float(input("Harga barang Rp: ").replace(".","").replace(",",""))
+        dp = float(input("DP / uang muka Rp (0 kalau gak ada): ").replace(".","").replace(",",""))
+        bulan = int(input("Cicilan berapa bulan: "))
+        bunga = float(input("Bunga per bulan % (0 kalau gak ada): "))
+        sisa = harga - dp
+        pokok = sisa / bulan
+        bunga_rp = sisa * bunga / 100
+        per_bulan = pokok + bunga_rp
+        print(f"Harga    : Rp{harga:,.0f}")
+        print(f"DP       : Rp{dp:,.0f}")
+        print(f"Sisa     : Rp{sisa:,.0f}")
+        print(f"Per bulan: Rp{per_bulan:,.0f} selama {bulan} bulan")
+    except:
+        print("Input salah, angka aja papai")
