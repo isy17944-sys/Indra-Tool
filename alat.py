@@ -870,3 +870,10 @@ def hitung_luas():
         print(f"Luasnya: {3.14*r*r:.2f} m2")
     else:
         print("Pilihan gak ada papai")
+
+def hitung_zakat():
+    print("\n=== HITUNG ZAKAT PENGHASILAN ===")
+    gaji = float(input("Penghasilan sebulan (Rp): "))
+    zakat = gaji * 0.025
+    print(f"Zakat 2,5%: Rp{zakat:,.0f}".replace(",", "."))
+    print(f"Sisa bersih: Rp{gaji-zakat:,.0f}".replace(",", "."))
