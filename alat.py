@@ -909,3 +909,19 @@ def catatan_harian():
         data.append({"tanggal": str(date.today()), "isi": isi})
         json.dump(data, open(file, "w"))
         print("Kesimpan papai")
+
+def konversi_suhu():
+    print("\n=== KONVERSI SUHU ===")
+    print("1. Celcius ke Fahrenheit")
+    print("2. Fahrenheit ke Celcius")
+    print("3. Celcius ke Kelvin")
+    pilih = input("Pilih 1-3: ")
+    suhu = float(input("Suhunya berapa: "))
+    if pilih == "1":
+        print(f"{suhu:g} C = {suhu*9/5+32:g} F")
+    elif pilih == "2":
+        print(f"{suhu:g} F = {(suhu-32)*5/9:.1f} C")
+    elif pilih == "3":
+        print(f"{suhu:g} C = {suhu+273.15:g} K")
+    else:
+        print("Pilihan gak ada papai")
