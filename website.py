@@ -682,3 +682,26 @@ def laporan_final():
     except Exception:
         print("SPF/DMARC: gagal dicek")
     print("\nLaporan FINAL selesai papai 🔥")
+
+def cek_security_txt():
+    import urllib.request
+    print("\n=== CEK SECURITY.TXT ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    ua = {"User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"}
+    for jalur in ["/.well-known/security.txt", "/security.txt"]:
+        try:
+            req = urllib.request.Request("https://" + domain + jalur, headers=ua)
+            with urllib.request.urlopen(req, timeout=10) as r:
+                isi = r.read().decode(errors="ignore")
+            if "contact:" in isi.lower():
+                print(f"\nADA papai, di {jalur}\n")
+                for baris in isi.splitlines():
+                    if baris.strip():
+                        print(baris.strip())
+                print("\nItu kontak buat lapor celah papai 🔥")
+                return
+        except Exception:
+            pass
+    print("\nGAK ADA security.txt papai")
+    print("Artinya website ini gak nyediain jalur resmi lapor celah")
