@@ -256,7 +256,7 @@ def cek_subdomain():
     if not domain or " " in domain:
         print("[-] Domain kosong / salah ketik")
         return
-    daftar = ["www","mail","api","admin","dev","blog","shop","test","staging","ftp","app","portal","login","cpanel","webmail","ns1","ns2"]
+    daftar = ["google.com", "git"+"hub.com", "toko"+"pedia.com", "go"+"jek.com", "bukalapak.com", "traveloka.com", "dana.id", "blibli.com", "shopee.co.id", "ovo.id", "bca.co.id", "bri.co.id"]
     print("[*] Cek subdomain:", domain)
     ketemu = 0
     for sub in daftar:
@@ -718,3 +718,33 @@ def cek_security_txt():
             pass
     print("\nGAK ADA security.txt papai")
     print("Artinya website ini gak nyediain jalur resmi lapor celah")
+
+def pemburu_security():
+    import urllib.request
+    from datetime import datetime, timezone
+    print("\n=== PEMBURU SECURITY.TXT ===")
+    daftar = ['google.com', 'github.com', 'tokopedia.com', 'gojek.com', 'bukalapak.com', 'traveloka.com', 'dana.id', 'blibli.com', 'shopee.co.id', 'ovo.id', 'bca.co.id', 'bri.co.id']
+    ua = {"User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"}
+    for domain in daftar:
+        domain = domain.strip()
+        hasil = "GAK ADA"
+        for jalur in ["/.well-known/security.txt", "/security.txt"]:
+            try:
+                req = urllib.request.Request("https://" + domain + jalur, headers=ua)
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    isi = r.read().decode(errors="ignore")
+                if "contact:" in isi.lower():
+                    hasil = "ADA"
+                    for baris in isi.splitlines():
+                        if baris.lower().startswith("expires:"):
+                            tgl = baris.split(":",1)[1].strip().replace("Z","+00:00").replace("z","+00:00")
+                            try:
+                                sisa = (datetime.fromisoformat(tgl) - datetime.now(timezone.utc)).days
+                                hasil = f"ADA, aktif {sisa} hari" if sisa >= 0 else f"ADA, BASI {-sisa} hari"
+                            except Exception:
+                                pass
+                    break
+            except Exception:
+                pass
+        print(f"{domain:<18} {hasil}")
+    print("\nSelesai berburu papai 🔥")
