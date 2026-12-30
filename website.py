@@ -877,3 +877,27 @@ def pemburu_caa():
         time.sleep(1)
     print(f"\nHasil: {punya} punya, {belum} belum, {gagal} gagal dari {len(daftar)} website")
     print("Selesai berburu papai 🔥")
+
+def cek_dnssec():
+    print("\n=== CEK DNSSEC ===")
+    domain = input("Domain (contoh: google.com): ").strip()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    if not domain:
+        print("Domain kosong papai")
+        return
+    print(f"\nNanya ke DNS soal tanda tangan {domain} ...")
+    try:
+        with urllib.request.urlopen(f"https://dns.google/resolve?name={domain}&type=DS", timeout=10) as r:
+            ds = json.load(r).get("Answer", [])
+        with urllib.request.urlopen(f"https://dns.google/resolve?name={domain}&type=A", timeout=10) as r:
+            ad = json.load(r).get("AD", False)
+        if ds:
+            print(f"✅ ADA tanda tangan DNSSEC ({len(ds)} DS record)")
+            for a in ds:
+                print(" -", a["data"][:60] + "...")
+        else:
+            print("⚠️ GAK ADA tanda tangan DNSSEC")
+            print("Buku teleponnya gak ditandatangani, bisa dipalsuin di tengah jalan.")
+        print("Google percaya tanda tangannya:", "IYA ✅" if ad else "nggak / gak ada")
+    except Exception as e:
+        print(f"❌ Gagal cek: {e}")
