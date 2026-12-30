@@ -1010,3 +1010,10 @@ def cek_angka():
     print("Genap" if n % 2 == 0 else "Ganjil")
     prima = n > 1 and all(n % i != 0 for i in range(2, int(n**0.5)+1))
     print("Prima" if prima else "Bukan prima")
+
+def konversi_waktu():
+    print("\n=== KONVERSI WAKTU ===")
+    detik = int(input("Berapa detik: "))
+    jam, sisa = divmod(detik, 3600)
+    menit, d = divmod(sisa, 60)
+    print(f"{detik} detik = {jam} jam {menit} menit {d} detik")
