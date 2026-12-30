@@ -992,3 +992,38 @@ def pemburu_dkim():
     print(f"\nHasil: {len(ada)} ada, {len(tidak)} gak ketemu")
     if tidak:
         print("Rawan email palsu:", ", ".join(tidak))
+
+def cek_mta_sts():
+    import urllib.request, urllib.parse, json
+    print("\n=== CEK MTA-STS ===")
+    domain = input("Domain (contoh google.com): ").strip().lower()
+    if not domain:
+        print("Domain kosong papai")
+        return
+    ada_dns = False
+    try:
+        url = "https://cloudflare-dns.com/dns-query?" + urllib.parse.urlencode({"name": f"_mta-sts.{domain}", "type": "TXT"})
+        req = urllib.request.Request(url, headers={"accept": "application/dns-json"})
+        data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+        for j in data.get("Answer", []):
+            if "STSv1" in j.get("data",""):
+                ada_dns = True
+                print("✅ DNS _mta-sts ketemu:", j["data"])
+    except Exception as e:
+        print("DNS gagal dicek:", e)
+    ada_file = False
+    try:
+        req = urllib.request.Request(f"https://mta-sts.{domain}/.well-known/mta-sts.txt", headers={"User-Agent": "INDRA-TOOL"})
+        isi = urllib.request.urlopen(req, timeout=10).read().decode(errors="ignore")
+        if "STSv1" in isi:
+            ada_file = True
+            print("✅ File mta-sts.txt ketemu:")
+            print(isi.strip())
+    except Exception:
+        print("⚠️ File mta-sts.txt gak ketemu")
+    if ada_dns and ada_file:
+        print(f"\n✅ MTA-STS AKTIF di {domain}, email wajib jalur aman")
+    elif ada_dns or ada_file:
+        print(f"\n⚠️ MTA-STS SEPARUH di {domain}, belum lengkap")
+    else:
+        print(f"\n⚠️ GAK ADA MTA-STS di {domain}")
