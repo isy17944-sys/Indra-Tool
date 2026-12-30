@@ -995,3 +995,11 @@ def hitung_rata():
     print(f"Rata-rata: {sum(angka)/len(angka):g}")
     print(f"Paling gede: {max(angka):g}")
     print(f"Paling kecil: {min(angka):g}")
+
+def hitung_kata():
+    print("\n=== HITUNG KATA ===")
+    teks = input("Tulis kalimatnya: ")
+    kata = teks.split()
+    print(f"Jumlah kata: {len(kata)}")
+    print(f"Jumlah huruf: {len(teks.replace(' ', ''))}")
+    print(f"Kebalikannya: {teks[::-1]}")
