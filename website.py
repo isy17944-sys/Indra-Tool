@@ -779,3 +779,41 @@ def cek_http_https():
             print("⚠️ Ditolak, tapi gak dikasih tau pindah ke mana")
     except Exception as e:
         print(f"❌ Gagal buka: {e}")
+
+def pemburu_http():
+    print("\n=== PEMBURU HTTP ===")
+    print("Nyari website yang gak pindah ke HTTPS...\n")
+    daftar = ["moc.kited", "moc.sapmok", "moc.swennubirt", "moc.aidepokot", "moc.kapalakub", "moc.akolevart", "moc.ilbilb", "moc.kejog", "di.anad", "di.ovo", "di.oc.acb", "di.oc.irb", "di.oc.eepohs", "moc.buhtig"]
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    opener = urllib.request.build_opener(NoRedirect)
+    aman = 0
+    bandel = 0
+    gagal = 0
+    for terbalik in daftar:
+        domain = terbalik[::-1]
+        for percobaan in range(3):
+            req = urllib.request.Request("http://" + domain, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"})
+            try:
+                r = opener.open(req, timeout=10)
+                print(f"{domain:<18} {r.status} ⚠️ BANDEL, tetap HTTP")
+                bandel += 1
+                break
+            except urllib.error.HTTPError as e:
+                tujuan = e.headers.get("Location", "")
+                if tujuan.startswith("https://"):
+                    print(f"{domain:<18} {e.code} ✅ pindah HTTPS")
+                    aman += 1
+                else:
+                    print(f"{domain:<18} {e.code} ⚠️ pindah bukan HTTPS")
+                    bandel += 1
+                break
+            except Exception as e:
+                if percobaan == 2:
+                    print(f"{domain:<18} ❌ gagal 3x: {e}")
+                    gagal += 1
+                else:
+                    time.sleep(1)
+    print(f"\nHasil: {aman} aman, {bandel} bandel, {gagal} gagal dari {len(daftar)} website")
+    print("Selesai berburu papai 🔥")
