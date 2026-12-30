@@ -688,6 +688,12 @@ def laporan_final():
     except Exception:
         print("CAA: gagal dicek")
     try:
+        with urllib.request.urlopen(f"https://dns.google/resolve?name={domain}&type=DS", timeout=10) as r:
+            ds = json.load(r).get("Answer", [])
+        print("DNSSEC:", "ADA tanda tangan ✅" if ds else "GAK ADA")
+    except Exception:
+        print("DNSSEC: gagal dicek")
+    try:
         status, tujuan, pindah = ikuti_http(domain)
         print("HTTP ke HTTPS:", f"AMAN pindah {pindah}x ke HTTPS ✅" if tujuan.startswith("https://") else f"TIDAK sampe HTTPS ⚠️ ({status})")
     except Exception:
