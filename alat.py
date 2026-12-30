@@ -628,3 +628,16 @@ def cek_operator():
     print(f"Nomor   : {nomor}")
     print(f"Awalan  : {awalan}")
     print(f"Operator: {hasil}")
+
+def hitung_diskon():
+    print("\n=== HITUNG DISKON ===")
+    try:
+        harga = float(input("Harga awal Rp: ").replace(".","").replace(",",""))
+        diskon = float(input("Diskon %: "))
+        potongan = harga * diskon / 100
+        bayar = harga - potongan
+        print(f"Harga awal : Rp{harga:,.0f}")
+        print(f"Diskon     : {diskon}% = Rp{potongan:,.0f}")
+        print(f"Bayar      : Rp{bayar:,.0f}")
+    except:
+        print("Input salah, masukin angka aja papai")
