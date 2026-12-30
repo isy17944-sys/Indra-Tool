@@ -681,6 +681,19 @@ def laporan_final():
         print("DMARC:", "ADA" if any("v=DMARC1" in t for t in txt("_dmarc." + domain)) else "GAK ADA")
     except Exception:
         print("SPF/DMARC: gagal dicek")
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    try:
+        opener = urllib.request.build_opener(NoRedirect)
+        req_http = urllib.request.Request("http://" + domain, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"})
+        r_http = opener.open(req_http, timeout=10)
+        print(f"HTTP ke HTTPS: TIDAK pindah ({r_http.status}) ⚠️")
+    except urllib.error.HTTPError as e:
+        tujuan = e.headers.get("Location", "")
+        print("HTTP ke HTTPS:", "AMAN pindah HTTPS ✅" if tujuan.startswith("https://") else f"pindah bukan HTTPS ⚠️ ({e.code})")
+    except Exception:
+        print("HTTP ke HTTPS: gagal dicek, server gak jawab di HTTP")
     print("\nLaporan FINAL selesai papai 🔥")
 
 def cek_security_txt():
