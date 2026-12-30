@@ -850,3 +850,23 @@ def daftar_belanja():
             print(f"Kecentang: {data[nomor-1]['nama']}")
         else:
             print("Nomornya gak ada papai")
+
+def hitung_luas():
+    print("\n=== HITUNG LUAS ===")
+    print("1. Persegi panjang")
+    print("2. Segitiga")
+    print("3. Lingkaran")
+    pilih = input("Pilih 1-3: ")
+    if pilih == "1":
+        p = float(input("Panjang (m): "))
+        l = float(input("Lebar (m): "))
+        print(f"Luasnya: {p*l:g} m2")
+    elif pilih == "2":
+        a = float(input("Alas (m): "))
+        t = float(input("Tinggi (m): "))
+        print(f"Luasnya: {a*t/2:g} m2")
+    elif pilih == "3":
+        r = float(input("Jari-jari (m): "))
+        print(f"Luasnya: {3.14*r*r:.2f} m2")
+    else:
+        print("Pilihan gak ada papai")
