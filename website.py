@@ -907,3 +907,27 @@ def cek_dnssec():
         print("Google percaya tanda tangannya:", "IYA ✅" if ad else "nggak / gak ada")
     except Exception as e:
         print(f"❌ Gagal cek: {e}")
+
+
+def pemburu_dnssec():
+    import urllib.request, urllib.parse, json
+    print("=== PEMBURU DNSSEC ===")
+    print("Cek banyak domain sekaligus...\n")
+    daftar = ["google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id","detik.com","kompas.com","bca.co.id","bri.co.id","gojek.com"]
+    aktif, tidak = [], []
+    for domain in daftar:
+        try:
+            url = "https://cloudflare-dns.com/dns-query?" + urllib.parse.urlencode({"name": domain, "type": "DNSKEY"})
+            req = urllib.request.Request(url, headers={"accept": "application/dns-json"})
+            data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+            if data.get("AD") or data.get("Answer"):
+                print(f"[AKTIF]       {domain}")
+                aktif.append(domain)
+            else:
+                print(f"[TIDAK AKTIF] {domain}")
+                tidak.append(domain)
+        except Exception as e:
+            print(f"[ERROR]       {domain} - {e}")
+    print(f"\nHasil: {len(aktif)} aktif, {len(tidak)} tidak aktif")
+    if tidak:
+        print("Rawan DNS palsu:", ", ".join(tidak))
