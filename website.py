@@ -1202,3 +1202,36 @@ def laporan_email_final():
         print("Separuh, masih rawan dipalsu")
     else:
         print("Lemah, gampang banget dipalsu")
+
+def pemburu_skor_email():
+    import urllib.request, urllib.parse, json
+    print("\n=== PEMBURU SKOR EMAIL ===")
+    print("Ngurutin domain dari email paling aman...\n")
+    daftar = ["pay"+"pal.com","google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id","detik.com","kompas.com","bca.co.id","bri.co.id","gojek.com"]
+    def txt(nama):
+        try:
+            url = "https://cloudflare-dns.com/dns-query?" + urllib.parse.urlencode({"name": nama, "type": "TXT"})
+            req = urllib.request.Request(url, headers={"accept": "application/dns-json"})
+            data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+            return " ".join(j.get("data","") for j in data.get("Answer", []))
+        except Exception:
+            return ""
+    hasil = []
+    for domain in daftar:
+        skor = 0
+        if "v=spf1" in txt(domain): skor += 1
+        if "DMARC1" in txt(f"_dmarc.{domain}"): skor += 1
+        if "STSv1" in txt(f"_mta-sts.{domain}"): skor += 1
+        if "TLSRPTv1" in txt(f"_smtp._tls.{domain}"): skor += 1
+        if "BIMI1" in txt(f"default._bimi.{domain}"): skor += 1
+        for sel in ["20230601","20210112","google","default","selector1","selector2","k1"]:
+            isi = txt(f"{sel}._domainkey.{domain}")
+            if "DKIM1" in isi or "p=" in isi:
+                skor += 1
+                break
+        print(f"{domain}: {skor}/6")
+        hasil.append((skor, domain))
+    hasil.sort(reverse=True)
+    print("\n=== PERINGKAT ===")
+    for i, (skor, domain) in enumerate(hasil, 1):
+        print(f"{i}. {domain} - {skor}/6")
