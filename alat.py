@@ -889,3 +889,23 @@ def timer_mundur():
         time.sleep(1)
         detik -= 1
     print("\rSelesai papai! Waktunya habis 🔔")
+
+def catatan_harian():
+    import json, os
+    from datetime import date
+    file = "jurnal.json"
+    data = json.load(open(file)) if os.path.exists(file) else []
+    print("\n=== CATATAN HARIAN ===")
+    print("1. Lihat catatan")
+    print("2. Tulis catatan hari ini")
+    pilih = input("Pilih 1-2: ")
+    if pilih == "1":
+        if not data:
+            print("Belum ada catatan papai")
+        for item in data:
+            print(f"[{item['tanggal']}] {item['isi']}")
+    elif pilih == "2":
+        isi = input("Tulis apa hari ini: ")
+        data.append({"tanggal": str(date.today()), "isi": isi})
+        json.dump(data, open(file, "w"))
+        print("Kesimpan papai")
