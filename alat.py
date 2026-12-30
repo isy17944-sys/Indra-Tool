@@ -974,3 +974,12 @@ def hitung_persen():
         print(f"Berubah {(akhir-awal)/awal*100:.1f}%")
     else:
         print("Pilihan gak ada papai")
+
+def hitung_kembalian():
+    print("\n=== HITUNG KEMBALIAN ===")
+    total = float(input("Total belanja (Rp): "))
+    bayar = float(input("Uang bayar (Rp): "))
+    if bayar < total:
+        print(f"Kurang Rp{total-bayar:,.0f} papai".replace(",", "."))
+    else:
+        print(f"Kembaliannya: Rp{bayar-total:,.0f}".replace(",", "."))
