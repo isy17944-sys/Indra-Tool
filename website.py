@@ -1268,3 +1268,33 @@ def cek_website_modern():
     except Exception as e:
         print("HTTP/3 gagal dicek:", e)
     print(f"\nSkor modern {domain}: {skor}/2")
+
+def pemburu_website_modern():
+    import urllib.request, urllib.parse, json
+    print("\n=== PEMBURU WEBSITE MODERN ===")
+    print("Cek IPv6 + HTTP/3 banyak domain...\n")
+    daftar = ["google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id","detik.com","kompas.com","bca.co.id","bri.co.id","gojek.com"]
+    hasil = []
+    for domain in daftar:
+        skor = 0
+        try:
+            url = "https://cloudflare-dns.com/dns-query?" + urllib.parse.urlencode({"name": domain, "type": "AAAA"})
+            req = urllib.request.Request(url, headers={"accept": "application/dns-json"})
+            data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+            if data.get("Answer"):
+                skor += 1
+        except Exception:
+            pass
+        try:
+            req = urllib.request.Request(f"https://{domain}", headers={"User-Agent": "INDRA-TOOL"})
+            alt = urllib.request.urlopen(req, timeout=10).headers.get("Alt-Svc", "")
+            if "h3" in alt:
+                skor += 1
+        except Exception:
+            pass
+        print(f"{domain}: {skor}/2")
+        hasil.append((skor, domain))
+    hasil.sort(reverse=True)
+    print("\n=== PERINGKAT MODERN ===")
+    for i, (skor, domain) in enumerate(hasil, 1):
+        print(f"{i}. {domain} - {skor}/2")
