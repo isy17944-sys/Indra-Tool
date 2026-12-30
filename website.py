@@ -681,17 +681,15 @@ def laporan_final():
         print("DMARC:", "ADA" if any("v=DMARC1" in t for t in txt("_dmarc." + domain)) else "GAK ADA")
     except Exception:
         print("SPF/DMARC: gagal dicek")
-    class NoRedirect(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self, req, fp, code, msg, headers, newurl):
-            return None
     try:
-        opener = urllib.request.build_opener(NoRedirect)
-        req_http = urllib.request.Request("http://" + domain, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"})
-        r_http = opener.open(req_http, timeout=10)
-        print(f"HTTP ke HTTPS: TIDAK pindah ({r_http.status}) ⚠️")
-    except urllib.error.HTTPError as e:
-        tujuan = e.headers.get("Location", "")
-        print("HTTP ke HTTPS:", "AMAN pindah HTTPS ✅" if tujuan.startswith("https://") else f"pindah bukan HTTPS ⚠️ ({e.code})")
+        with urllib.request.urlopen(f"https://dns.google/resolve?name={domain}&type=CAA", timeout=10) as r:
+            caa = json.load(r).get("Answer", [])
+        print("CAA:", f"ADA ({caa[0]['data']})" if caa else "GAK ADA")
+    except Exception:
+        print("CAA: gagal dicek")
+    try:
+        status, tujuan, pindah = ikuti_http(domain)
+        print("HTTP ke HTTPS:", f"AMAN pindah {pindah}x ke HTTPS ✅" if tujuan.startswith("https://") else f"TIDAK sampe HTTPS ⚠️ ({status})")
     except Exception:
         print("HTTP ke HTTPS: gagal dicek, server gak jawab di HTTP")
     print("\nLaporan FINAL selesai papai 🔥")
@@ -762,6 +760,24 @@ def pemburu_security():
         print(f"{domain:<18} {hasil}")
     print("\nSelesai berburu papai 🔥")
 
+def ikuti_http(domain):
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    opener = urllib.request.build_opener(NoRedirect)
+    url = "http://" + domain
+    for pindah in range(6):
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"})
+        try:
+            r = opener.open(req, timeout=10)
+            return r.status, url, pindah
+        except urllib.error.HTTPError as e:
+            tujuan = e.headers.get("Location", "")
+            if not tujuan:
+                return e.code, url, pindah
+            url = urllib.parse.urljoin(url, tujuan)
+    return 0, url, 6
+
 def cek_http_https():
     print("\n=== CEK HTTP KE HTTPS ===")
     domain = input("Domain (contoh: detik.com): ").strip()
@@ -769,27 +785,14 @@ def cek_http_https():
     if not domain:
         print("Domain kosong papai")
         return
-    class NoRedirect(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self, req, fp, code, msg, headers, newurl):
-            return None
-    opener = urllib.request.build_opener(NoRedirect)
-    req = urllib.request.Request("http://" + domain, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"})
     print(f"\nBuka http://{domain} ...")
     try:
-        r = opener.open(req, timeout=10)
-        print(f"Status: {r.status}")
-        print("⚠️ TIDAK pindah ke HTTPS, masih kebuka di HTTP!")
-        print("Artinya data bisa disadap di tengah jalan.")
-    except urllib.error.HTTPError as e:
-        tujuan = e.headers.get("Location", "")
-        print(f"Status: {e.code}")
-        print(f"Dipindah ke: {tujuan}")
+        status, tujuan, pindah = ikuti_http(domain)
+        print(f"Pindah {pindah}x, tujuan akhir: {tujuan}")
         if tujuan.startswith("https://"):
-            print("✅ AMAN, otomatis pindah ke HTTPS")
-        elif tujuan:
-            print("⚠️ Pindah, tapi BUKAN ke HTTPS!")
+            print("✅ AMAN, ujungnya pindah ke HTTPS")
         else:
-            print("⚠️ Ditolak, tapi gak dikasih tau pindah ke mana")
+            print(f"⚠️ TIDAK sampe HTTPS, berhenti di {status}")
     except Exception as e:
         print(f"❌ Gagal buka: {e}")
 
