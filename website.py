@@ -640,3 +640,42 @@ def cek_cors():
         print("HATI-HATI papai, CORS dibuka buat SEMUA website (*)")
     else:
         print(f"CORS cuma buat: {cors}")
+
+def laporan_final():
+    import urllib.request, ssl, socket, json
+    from datetime import datetime, timezone
+    print("\n=== LAPORAN KEAMANAN FINAL ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    try:
+        req = urllib.request.Request("https://" + domain, headers={"User-Agent": "Mozilla/5.0", "Origin": "https://contoh-jahat.com"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            header = {k.lower(): v for k, v in r.headers.items()}
+            cookies = r.headers.get_all("Set-Cookie") or []
+            print(f"\nStatus: {r.status} OK")
+    except Exception as e:
+        print(f"Gagal buka websitenya papai: {e}")
+        return
+    cek = ["strict-transport-security", "content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy"]
+    print(f"Skor header: {sum(1 for k in cek if k in header)}/5")
+    print(f"Cookie: {len(cookies)}")
+    print("Server:", header.get("server", "disembunyiin"))
+    print("CORS:", header.get("access-control-allow-origin", "aman, gak dibuka"))
+    try:
+        ctx = ssl.create_default_context()
+        with socket.create_connection((domain, 443), timeout=10) as sock:
+            with ctx.wrap_socket(sock, server_hostname=domain) as ss:
+                cert = ss.getpeercert()
+        habis = datetime.strptime(cert["notAfter"], "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
+        print(f"SSL sisa: {(habis - datetime.now(timezone.utc)).days} hari")
+    except Exception:
+        print("SSL: gagal dicek")
+    def txt(nama):
+        with urllib.request.urlopen(f"https://dns.google/resolve?name={nama}&type=TXT", timeout=10) as r:
+            return [a["data"] for a in json.load(r).get("Answer", [])]
+    try:
+        print("SPF:", "ADA" if any("v=spf1" in t for t in txt(domain)) else "GAK ADA")
+        print("DMARC:", "ADA" if any("v=DMARC1" in t for t in txt("_dmarc." + domain)) else "GAK ADA")
+    except Exception:
+        print("SPF/DMARC: gagal dicek")
+    print("\nLaporan FINAL selesai papai 🔥")
