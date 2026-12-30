@@ -697,3 +697,28 @@ def konversi_satuan():
         else: print("Pilihan salah papai")
     except:
         print("Input salah, angka aja papai")
+
+def cek_plat():
+    print("\n=== CEK PLAT NOMOR DAERAH ===")
+    plat = input("Masukkan plat (contoh BK 1234 ABC): ").strip().upper()
+    kode = ""
+    for huruf in plat:
+        if huruf.isalpha(): kode += huruf
+        else: break
+    data = {
+        "BK":"Sumatera Utara","BB":"Tapanuli / Sibolga","BL":"Aceh","BA":"Sumatera Barat",
+        "BM":"Riau","BP":"Kepulauan Riau","BH":"Jambi","BD":"Bengkulu","BG":"Sumatera Selatan",
+        "BN":"Bangka Belitung","BE":"Lampung","B":"Jakarta / Depok / Bekasi","D":"Bandung",
+        "F":"Bogor / Sukabumi / Cianjur","E":"Cirebon","T":"Karawang / Purwakarta",
+        "H":"Semarang","K":"Pati / Kudus","G":"Pekalongan / Tegal","R":"Banyumas",
+        "AB":"Yogyakarta","AA":"Magelang / Purworejo","AD":"Solo / Surakarta",
+        "L":"Surabaya","W":"Sidoarjo / Gresik","N":"Malang","S":"Bojonegoro / Tuban",
+        "P":"Jember / Banyuwangi","DK":"Bali","DR":"Lombok","DH":"Kupang NTT",
+        "KB":"Kalimantan Barat","KH":"Kalimantan Tengah","DA":"Kalimantan Selatan",
+        "KT":"Kalimantan Timur","KU":"Kalimantan Utara","DB":"Sulawesi Utara",
+        "DD":"Makassar","DT":"Sulawesi Tenggara","DN":"Sulawesi Tengah",
+        "DM":"Gorontalo","PA":"Papua","PB":"Papua Barat"
+    }
+    print(f"Plat  : {plat}")
+    print(f"Kode  : {kode}")
+    print(f"Daerah: {data.get(kode, 'Tidak diketahui')}")
