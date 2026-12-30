@@ -1025,3 +1025,11 @@ def bikin_username():
     akhiran = ["keren", "pro", "gaming", "official", "real", "x", "id"]
     for i in range(5):
         print(f"{i+1}. {nama}{random.choice(akhiran)}{random.randint(1,99)}")
+
+def hitung_diskon():
+    print("\n=== HITUNG DISKON ===")
+    harga = float(input("Harga awal (Rp): "))
+    diskon = float(input("Diskon persen: "))
+    potongan = harga * diskon / 100
+    print(f"Potongan: Rp{potongan:,.0f}".replace(",", "."))
+    print(f"Bayar: Rp{harga-potongan:,.0f}".replace(",", "."))
