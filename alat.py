@@ -958,3 +958,19 @@ def stopwatch():
     total = time.time() - mulai
     m, s = divmod(int(total), 60)
     print(f"Waktunya: {m} menit {s} detik")
+
+def hitung_persen():
+    print("\n=== HITUNG PERSEN ===")
+    print("1. Berapa persen dari angka")
+    print("2. Naik/turun berapa persen")
+    pilih = input("Pilih 1-2: ")
+    if pilih == "1":
+        persen = float(input("Persennya: "))
+        angka = float(input("Dari angka: "))
+        print(f"{persen:g}% dari {angka:g} = {persen/100*angka:g}")
+    elif pilih == "2":
+        awal = float(input("Angka awal: "))
+        akhir = float(input("Angka akhir: "))
+        print(f"Berubah {(akhir-awal)/awal*100:.1f}%")
+    else:
+        print("Pilihan gak ada papai")
