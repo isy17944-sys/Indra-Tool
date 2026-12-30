@@ -1054,3 +1054,28 @@ def pemburu_mta_sts():
     print(f"\nHasil: {len(ada)} ada, {len(tidak)} gak ada")
     if tidak:
         print("Email belum wajib jalur aman:", ", ".join(tidak))
+
+def cek_tls_rpt():
+    import urllib.request, urllib.parse, json
+    print("\n=== CEK TLS-RPT ===")
+    domain = input("Domain (contoh google.com): ").strip().lower()
+    if not domain:
+        print("Domain kosong papai")
+        return
+    try:
+        url = "https://cloudflare-dns.com/dns-query?" + urllib.parse.urlencode({"name": f"_smtp._tls.{domain}", "type": "TXT"})
+        req = urllib.request.Request(url, headers={"accept": "application/dns-json"})
+        data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+        ketemu = False
+        for j in data.get("Answer", []):
+            if "TLSRPTv1" in j.get("data",""):
+                ketemu = True
+                print("✅ TLS-RPT ketemu:", j["data"])
+        if ketemu:
+            print(f"\n✅ ADA TLS-RPT di {domain}")
+            print("Kalo email gagal jalur aman, pemiliknya dapet laporan")
+        else:
+            print(f"\n⚠️ GAK ADA TLS-RPT di {domain}")
+            print("Pemiliknya gak tau kalo emailnya gagal aman")
+    except Exception as e:
+        print("Gagal dicek:", e)
