@@ -936,3 +936,15 @@ def undian_acak():
         return
     print(f"Peserta: {len(nama)} orang")
     print(f"Pemenangnya: {random.choice(nama)} 🎉")
+
+def cek_hari_tanggal():
+    from datetime import date
+    print("\n=== CEK HARI DARI TANGGAL ===")
+    teks = input("Tanggal (YYYY-MM-DD): ")
+    try:
+        t = date.fromisoformat(teks)
+    except:
+        print("Formatnya salah papai, contoh: 2026-12-30")
+        return
+    hari = ["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"]
+    print(f"{teks} itu hari {hari[t.weekday()]}")
