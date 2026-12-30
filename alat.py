@@ -1017,3 +1017,11 @@ def konversi_waktu():
     jam, sisa = divmod(detik, 3600)
     menit, d = divmod(sisa, 60)
     print(f"{detik} detik = {jam} jam {menit} menit {d} detik")
+
+def bikin_username():
+    import random
+    print("\n=== BIKIN USERNAME ===")
+    nama = input("Nama dasar: ").lower().replace(" ", "")
+    akhiran = ["keren", "pro", "gaming", "official", "real", "x", "id"]
+    for i in range(5):
+        print(f"{i+1}. {nama}{random.choice(akhiran)}{random.randint(1,99)}")
