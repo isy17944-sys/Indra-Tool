@@ -568,3 +568,18 @@ def simpan_laporan():
     open(nama_file, "w").write(isi)
     print(isi)
     print(f"Kesimpan di file: {nama_file}")
+
+def cek_https():
+    import urllib.request
+    print("\n=== CEK HTTPS ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    try:
+        req = urllib.request.Request("http://" + domain, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            akhir = r.geturl()
+        print(f"Mulai dari: http://{domain}")
+        print(f"Sampai di: {akhir}")
+        print("AMAN, otomatis pindah ke HTTPS papai" if akhir.startswith("https") else "BAHAYA, masih HTTP polos papai")
+    except Exception as e:
+        print(f"Gagal cek papai: {e}")
