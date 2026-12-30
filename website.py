@@ -546,3 +546,25 @@ def laporan_lengkap_v2():
     except Exception as e:
         print(f"SSL gagal dicek: {e}")
     print("\nLaporan selesai papai")
+
+def simpan_laporan():
+    import urllib.request
+    from datetime import date
+    print("\n=== SIMPAN LAPORAN KE FILE ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    try:
+        req = urllib.request.Request("https://" + domain, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            header = {k.lower(): v for k, v in r.headers.items()}
+            status = r.status
+    except Exception as e:
+        print(f"Gagal buka websitenya papai: {e}")
+        return
+    cek = ["strict-transport-security", "content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy"]
+    skor = sum(1 for k in cek if k in header)
+    isi = f"LAPORAN KEAMANAN {domain}\nTanggal: {date.today()}\nStatus: {status} OK\nSkor header: {skor}/5\nDibuat pake INDRA-TOOL\n"
+    nama_file = f"laporan_{domain}.txt"
+    open(nama_file, "w").write(isi)
+    print(isi)
+    print(f"Kesimpan di file: {nama_file}")
