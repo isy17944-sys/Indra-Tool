@@ -641,3 +641,23 @@ def hitung_diskon():
         print(f"Bayar      : Rp{bayar:,.0f}")
     except:
         print("Input salah, masukin angka aja papai")
+
+def rupiah_terbilang():
+    print("\n=== RUPIAH JADI TERBILANG ===")
+    satuan = ["","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh","sebelas"]
+    def kata(n):
+        if n < 12: return satuan[n]
+        if n < 20: return kata(n-10) + " belas"
+        if n < 100: return kata(n//10) + " puluh " + kata(n%10)
+        if n < 200: return "seratus " + kata(n-100)
+        if n < 1000: return kata(n//100) + " ratus " + kata(n%100)
+        if n < 2000: return "seribu " + kata(n-1000)
+        if n < 1000000: return kata(n//1000) + " ribu " + kata(n%1000)
+        if n < 1000000000: return kata(n//1000000) + " juta " + kata(n%1000000)
+        return kata(n//1000000000) + " miliar " + kata(n%1000000000)
+    try:
+        angka = int(input("Masukkan Rp: ").replace(".","").replace(",",""))
+        hasil = "nol" if angka == 0 else " ".join(kata(angka).split())
+        print(f"Rp{angka:,} = {hasil} rupiah")
+    except:
+        print("Input salah, angka aja papai")
