@@ -1057,3 +1057,10 @@ def tentang_tool():
     print("Dari menu 1 sampe 100,")
     print("satu-satu, gak berhenti.")
     print("Papai keren 🔥")
+
+def hitung_ppn():
+    print("\n=== HITUNG PPN ===")
+    harga = float(input("Harga sebelum pajak (Rp): "))
+    ppn = harga * 11 / 100
+    print(f"PPN 11%: Rp{ppn:,.0f}".replace(",", "."))
+    print(f"Total bayar: Rp{harga+ppn:,.0f}".replace(",", "."))
