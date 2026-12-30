@@ -661,3 +661,18 @@ def rupiah_terbilang():
         print(f"Rp{angka:,} = {hasil} rupiah")
     except:
         print("Input salah, angka aja papai")
+
+def bagi_tagihan():
+    print("\n=== BAGI TAGIHAN PATUNGAN ===")
+    try:
+        total = float(input("Total tagihan Rp: ").replace(".","").replace(",",""))
+        orang = int(input("Dibagi berapa orang: "))
+        if orang <= 0:
+            print("Orang harus lebih dari 0 papai")
+            return
+        per = total / orang
+        print(f"Total   : Rp{total:,.0f}")
+        print(f"Orang   : {orang}")
+        print(f"Per orang: Rp{per:,.0f}")
+    except:
+        print("Input salah, angka aja papai")
