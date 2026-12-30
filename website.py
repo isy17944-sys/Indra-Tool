@@ -830,3 +830,26 @@ def pemburu_http():
                     time.sleep(1)
     print(f"\nHasil: {aman} aman, {bandel} bandel, {gagal} gagal dari {len(daftar)} website")
     print("Selesai berburu papai 🔥")
+
+def cek_caa():
+    print("\n=== CEK CAA RECORD ===")
+    domain = input("Domain (contoh: google.com): ").strip()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    if not domain:
+        print("Domain kosong papai")
+        return
+    print(f"\nNanya ke DNS soal CAA {domain} ...")
+    try:
+        with urllib.request.urlopen(f"https://dns.google/resolve?name={domain}&type=CAA", timeout=10) as r:
+            data = json.load(r)
+        jawaban = data.get("Answer", [])
+        if not jawaban:
+            print("⚠️ GAK ADA CAA record")
+            print("Artinya siapa aja boleh nerbitin sertifikat SSL buat domain ini.")
+            return
+        print(f"✅ ADA {len(jawaban)} CAA record:")
+        for a in jawaban:
+            print(" -", a["data"])
+        print("\nYang namanya disebut di atas, cuma mereka yang boleh nerbitin sertifikatnya.")
+    except Exception as e:
+        print(f"❌ Gagal cek: {e}")
