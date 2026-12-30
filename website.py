@@ -1131,3 +1131,30 @@ def cek_bimi():
             print("Logo email belum terdaftar resmi")
     except Exception as e:
         print("Gagal dicek:", e)
+
+def pemburu_bimi():
+    import urllib.request, urllib.parse, json
+    print("\n=== PEMBURU BIMI ===")
+    print("Cek banyak domain sekaligus...\n")
+    daftar = ["pay"+"pal.com","google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id","detik.com","kompas.com","bca.co.id","bri.co.id","gojek.com"]
+    ada, tidak = [], []
+    for domain in daftar:
+        ketemu = False
+        try:
+            url = "https://cloudflare-dns.com/dns-query?" + urllib.parse.urlencode({"name": f"default._bimi.{domain}", "type": "TXT"})
+            req = urllib.request.Request(url, headers={"accept": "application/dns-json"})
+            data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+            for j in data.get("Answer", []):
+                if "BIMI1" in j.get("data",""):
+                    ketemu = True
+        except Exception:
+            pass
+        if ketemu:
+            print(f"[ADA BIMI]      {domain}")
+            ada.append(domain)
+        else:
+            print(f"[GAK ADA]       {domain}")
+            tidak.append(domain)
+    print(f"\nHasil: {len(ada)} ada, {len(tidak)} gak ada")
+    if ada:
+        print("Logo email resmi:", ", ".join(ada))
