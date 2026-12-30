@@ -948,3 +948,13 @@ def cek_hari_tanggal():
         return
     hari = ["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"]
     print(f"{teks} itu hari {hari[t.weekday()]}")
+
+def stopwatch():
+    import time
+    print("\n=== STOPWATCH ===")
+    input("Tekan Enter buat mulai...")
+    mulai = time.time()
+    input("Jalan... tekan Enter buat berhenti")
+    total = time.time() - mulai
+    m, s = divmod(int(total), 60)
+    print(f"Waktunya: {m} menit {s} detik")
