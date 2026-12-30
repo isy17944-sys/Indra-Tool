@@ -620,3 +620,23 @@ def cek_spf_dmarc():
         return
     print("SPF:", spf[0] if spf else "GAK ADA, email bisa dipalsuin papai")
     print("DMARC:", dmarc[0] if dmarc else "GAK ADA, email bisa dipalsuin papai")
+
+def cek_cors():
+    import urllib.request
+    print("\n=== CEK CORS ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    domain = domain.replace("https://", "").replace("http://", "").split("/")[0]
+    try:
+        req = urllib.request.Request("https://" + domain, headers={"User-Agent": "Mozilla/5.0", "Origin": "https://contoh-jahat.com"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            header = {k.lower(): v for k, v in r.headers.items()}
+    except Exception as e:
+        print(f"Gagal buka websitenya papai: {e}")
+        return
+    cors = header.get("access-control-allow-origin")
+    if not cors:
+        print("Aman papai, CORS gak dibuka buat website lain")
+    elif cors == "*":
+        print("HATI-HATI papai, CORS dibuka buat SEMUA website (*)")
+    else:
+        print(f"CORS cuma buat: {cors}")
