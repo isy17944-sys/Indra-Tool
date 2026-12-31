@@ -1333,3 +1333,37 @@ def menu131_pemburu_redirect():
             print("Gagal:", e)
             break
     input("\nTekan Enter buat balik ke menu...")
+
+def menu132_pemburu_redirect_banyak():
+    import urllib.request, urllib.error
+    from urllib.parse import urljoin
+    print("\n=== 132 PEMBURU REDIRECT BANYAK ===")
+    daftar = ["google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id","detik.com","kompas.com"]
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    opener = urllib.request.build_opener(NoRedirect)
+    for domain in daftar:
+        url = "http://" + domain
+        lompat = 0
+        akhir = url
+        for i in range(10):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36","Accept":"text/html","Accept-Language":"id-ID,id;q=0.9"})
+                r = opener.open(req, timeout=10)
+                akhir = url
+                break
+            except urllib.error.HTTPError as e:
+                tujuan = e.headers.get("Location")
+                if tujuan and e.code in (301,302,303,307,308):
+                    lompat += 1
+                    url = urljoin(url, tujuan)
+                    akhir = url
+                else:
+                    akhir = f"{url} ({e.code})"
+                    break
+            except Exception as e:
+                akhir = "gagal, jaringan putus / kelamaan nunggu"
+                break
+        print(f"{domain}: {lompat} lompat -> {akhir}")
+    input("\nTekan Enter buat balik ke menu...")
