@@ -1831,3 +1831,18 @@ def deteksi_waf():
         print("Status:", e.code, dict(e.headers).get("Server","-"))
     except Exception as e:
         print("Gagal:", e)
+
+def hash_identifier():
+    import re
+    print("=== 154 HASH IDENTIFIER ===")
+    h = input("Tempel hash: ").strip()
+    print("Panjang:", len(h), "karakter")
+    if h.startswith("$2a$") or h.startswith("$2b$") or h.startswith("$2y$"):
+        print("Jenis: bcrypt (kuat, susah dibongkar)")
+    elif h.startswith("$argon2"):
+        print("Jenis: Argon2 (paling kuat)")
+    elif re.fullmatch(r"[a-fA-F0-9]+", h):
+        jenis = {32:"MD5 (lemah!)",40:"SHA1 (lemah)",56:"SHA224",64:"SHA256",96:"SHA384",128:"SHA512"}
+        print("Jenis:", jenis.get(len(h), "Hex tidak dikenal"))
+    else:
+        print("Jenis: bukan hash hex biasa, mungkin Base64 / token")
