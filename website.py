@@ -1721,3 +1721,18 @@ def cek_bahasa_website():
     except Exception as e:
         print(f"Gagal: {e}")
     input("Tekan Enter buat balik ke menu...")
+
+def pemburu_bahasa_banyak():
+    import urllib.request
+    print("=== 149 PEMBURU BAHASA BANYAK ===")
+    domains = ["google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id"]
+    for domain in domains:
+        try:
+            req = urllib.request.Request(f"https://{domain}",headers={"User-Agent":"Mozilla/5.0"})
+            with urllib.request.urlopen(req,timeout=5) as r:
+                tipe = r.headers.get("Content-Type","")
+                charset = "UTF-8" if "utf-8" in tipe.lower() else tipe
+                print(f"{domain:18} : {charset}")
+        except:
+            print(f"{domain:18} : GAGAL")
+    input("Tekan Enter buat balik ke menu...")
