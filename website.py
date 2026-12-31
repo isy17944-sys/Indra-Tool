@@ -1602,3 +1602,17 @@ def cek_kompresi():
     except Exception as e:
         print(f"Gagal: {e}")
     input("Tekan Enter buat balik ke menu...")
+
+def pemburu_kompresi_banyak():
+    import urllib.request
+    print("=== 143 PEMBURU KOMPRESI BANYAK ===")
+    domains = ["google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id"]
+    for domain in domains:
+        try:
+            req = urllib.request.Request(f"https://{domain}",headers={"User-Agent":"Mozilla/5.0","Accept-Encoding":"gzip, deflate, br"})
+            with urllib.request.urlopen(req,timeout=5) as r:
+                enc = r.headers.get("Content-Encoding","tidak ada")
+                print(f"{domain:18} : {enc}")
+        except:
+            print(f"{domain:18} : GAGAL")
+    input("Tekan Enter buat balik ke menu...")
