@@ -1771,3 +1771,24 @@ def laporan_sultan_final():
     for x in hasil: print(x)
     print(f"SKOR SULTAN : {skor}/8" + (" SEMPURNA" if skor==8 else ""))
     input("Tekan Enter buat balik ke menu...")
+
+def cek_clickjacking():
+    import urllib.request
+    print("=== 151 CEK CLICKJACKING ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    url = domain if domain.startswith("http") else "https://" + domain
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
+        r = urllib.request.urlopen(req, timeout=15)
+        h = {k.lower(): v for k, v in r.headers.items()}
+        xfo = h.get("x-frame-options", "")
+        csp = h.get("content-security-policy", "")
+        print("URL :", r.url)
+        print("X-Frame-Options :", xfo or "TIDAK ADA")
+        print("CSP frame-ancestors :", "ADA" if "frame-ancestors" in csp else "TIDAK ADA")
+        if xfo or "frame-ancestors" in csp:
+            print("Hasil: AMAN, website gak bisa di-iframe sembarangan")
+        else:
+            print("Hasil: RENTAN Clickjacking, bisa di-iframe website lain")
+    except Exception as e:
+        print("Gagal:", e)
