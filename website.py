@@ -1681,3 +1681,27 @@ def laporan_kecepatan_final():
     print(f"TLS      : {tls}")
     print(f"SKOR KECEPATAN: {skor}/4" + (" SEMPURNA" if skor==4 else ""))
     input("Tekan Enter buat balik ke menu...")
+
+def pemburu_kecepatan_banyak():
+    import socket, ssl, urllib.request
+    print("=== 147 PEMBURU KECEPATAN BANYAK ===")
+    domains = ["google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id"]
+    for domain in domains:
+        skor = 0
+        try:
+            req = urllib.request.Request(f"https://{domain}",headers={"User-Agent":"Mozilla/5.0","Accept-Encoding":"gzip, deflate, br"})
+            with urllib.request.urlopen(req,timeout=5) as r:
+                h = r.headers
+                if "h3" in h.get("Alt-Svc",""): skor += 1
+                if h.get("Content-Encoding","") in ("br","gzip"): skor += 1
+                cache = h.get("CF-Cache-Status", h.get("Cache-Control",""))
+                if "HIT" in cache or "max-age" in cache: skor += 1
+        except: pass
+        try:
+            ctx = ssl.create_default_context()
+            with socket.create_connection((domain,443),timeout=5) as sock:
+                with ctx.wrap_socket(sock,server_hostname=domain) as ss:
+                    if ss.version() == "TLSv1.3": skor += 1
+        except: pass
+        print(f"{domain:18} : {skor}/4" + (" SEMPURNA" if skor==4 else ""))
+    input("Tekan Enter buat balik ke menu...")
