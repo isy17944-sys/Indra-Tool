@@ -1454,3 +1454,20 @@ def menu135_contekan():
     else:
         print("File contekan.txt belum ada papai")
     input("Tekan Enter buat balik ke menu...")
+
+def pemburu_subdomain():
+    import socket
+    print("=== 136 PEMBURU SUBDOMAIN ===")
+    domain = input("Domain (contoh google.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    subs = ["www","mail","api","dev","admin","blog","shop","m","app","portal"]
+    hidup = 0
+    for s in subs:
+        host = f"{s}.{domain}"
+        try:
+            ip = socket.gethostbyname(host)
+            print(f"{host} -> HIDUP {ip}")
+            hidup += 1
+        except:
+            print(f"{host} -> MATI")
+    print(f"Total hidup: {hidup}/{len(subs)}")
+    input("Tekan Enter buat balik ke menu...")
