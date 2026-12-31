@@ -1471,3 +1471,23 @@ def pemburu_subdomain():
             print(f"{host} -> MATI")
     print(f"Total hidup: {hidup}/{len(subs)}")
     input("Tekan Enter buat balik ke menu...")
+
+def pemburu_subdomain_banyak():
+    import socket
+    print("=== 137 PEMBURU SUBDOMAIN BANYAK ===")
+    domains = ["google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id"]
+    subs = ["www","mail","api","dev","admin","blog","shop","m","app","portal"]
+    hasil = []
+    for domain in domains:
+        hidup = 0
+        for s in subs:
+            try:
+                socket.gethostbyname(f"{s}.{domain}")
+                hidup += 1
+            except:
+                pass
+        print(f"{domain:18} : {hidup}/10 hidup")
+        hasil.append((hidup, domain))
+    hasil.sort(reverse=True)
+    print(f"Pemenang: {hasil[0][1]} ({hasil[0][0]}/10)")
+    input("Tekan Enter buat balik ke menu...")
