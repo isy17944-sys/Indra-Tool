@@ -1616,3 +1616,20 @@ def pemburu_kompresi_banyak():
         except:
             print(f"{domain:18} : GAGAL")
     input("Tekan Enter buat balik ke menu...")
+
+def cek_cache():
+    import urllib.request
+    print("=== 144 CEK CACHE WEBSITE ===")
+    domain = input("Domain (contoh cloudflare.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    try:
+        req = urllib.request.Request(f"https://{domain}",headers={"User-Agent":"Mozilla/5.0"})
+        with urllib.request.urlopen(req,timeout=5) as r:
+            h = r.headers
+            print(f"Domain        : {domain}")
+            print(f"Cache-Control : {h.get('Cache-Control','tidak ada')}")
+            print(f"ETag          : {'ADA' if h.get('ETag') else 'TIDAK ADA'}")
+            print(f"CF-Cache      : {h.get('CF-Cache-Status','bukan Cloudflare')}")
+            print(f"Age           : {h.get('Age','0')} detik")
+    except Exception as e:
+        print(f"Gagal: {e}")
+    input("Tekan Enter buat balik ke menu...")
