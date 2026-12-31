@@ -1507,3 +1507,22 @@ def cek_tls():
     except Exception as e:
         print(f"Gagal: {e}")
     input("Tekan Enter buat balik ke menu...")
+
+def pemburu_tls_banyak():
+    import socket, ssl
+    print("=== 139 PEMBURU TLS BANYAK ===")
+    domains = ["google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id"]
+    aman = 0
+    for domain in domains:
+        try:
+            ctx = ssl.create_default_context()
+            with socket.create_connection((domain,443),timeout=5) as sock:
+                with ctx.wrap_socket(sock,server_hostname=domain) as ss:
+                    v = ss.version()
+                    print(f"{domain:18} : {v}")
+                    if v == "TLSv1.3":
+                        aman += 1
+        except Exception as e:
+            print(f"{domain:18} : GAGAL")
+    print(f"TLS 1.3: {aman}/5 website")
+    input("Tekan Enter buat balik ke menu...")
