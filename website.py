@@ -374,7 +374,7 @@ def cek_http_method():
     url=input("URL (contoh: https://google.com): ").strip()
     if not url.startswith("http"): url="https://"+url
     for m in ["GET","HEAD","OPTIONS","POST","PUT","DELETE","TRACE"]:
-        req=urllib.request.Request(url, method=m, headers={"User-Agent":"Mozilla/5.0"})
+        req=urllib.request.Request(url, method=m, headers={"User-Agent":"Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36","Accept":"text/html,application/xhtml+xml","Accept-Language":"id-ID,id;q=0.9"})
         try:
             with urllib.request.urlopen(req, timeout=10) as r:
                 print(m, "->", r.status, r.headers.get("Allow",""))
@@ -389,7 +389,7 @@ def cek_kecepatan():
     if not url.startswith("http"): url="https://"+url
     hasil=[]
     for i in range(1,4):
-        req=urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
+        req=urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36","Accept":"text/html,application/xhtml+xml","Accept-Language":"id-ID,id;q=0.9"})
         mulai=time.time()
         try:
             with urllib.request.urlopen(req, timeout=15) as r:
@@ -1298,3 +1298,38 @@ def pemburu_website_modern():
     print("\n=== PERINGKAT MODERN ===")
     for i, (skor, domain) in enumerate(hasil, 1):
         print(f"{i}. {domain} - {skor}/2")
+
+def menu131_pemburu_redirect():
+    import urllib.request, urllib.error
+    print("\n=== 131 PEMBURU REDIRECT ===")
+    url = input("Link (contoh https://tinyurl.com/google): ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    opener = urllib.request.build_opener(NoRedirect)
+    for i in range(1, 11):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36","Accept":"text/html,application/xhtml+xml","Accept-Language":"id-ID,id;q=0.9"})
+            r = opener.open(req, timeout=10)
+            print(f"{i}. {r.status} OK -> {url}")
+            print("Selesai, ini tujuan akhir papai")
+            break
+        except urllib.error.HTTPError as e:
+            tujuan = e.headers.get("Location")
+            print(f"{i}. {e.code} -> {url}")
+            if tujuan and e.code in (301,302,303,307,308):
+                if tujuan.startswith("/"):
+                    from urllib.parse import urljoin
+                    tujuan = urljoin(url, tujuan)
+                print(f"   lompat ke: {tujuan}")
+                url = tujuan
+            else:
+                print("Berhenti di sini")
+                if e.code==403: print("403 = ditolak satpam Cloudflare, linknya belum tentu mati papai")
+                break
+        except Exception as e:
+            print("Gagal:", e)
+            break
+    input("\nTekan Enter buat balik ke menu...")
