@@ -1901,3 +1901,24 @@ def cek_open_redirect():
             print(param, e.code, "RENTAN -> "+loc if loc.startswith("https://example.com") else "aman")
         except Exception as e:
             print(param, "gagal:", e)
+
+def cek_reflected_xss():
+    import urllib.request, urllib.parse
+    print("=== 158 CEK REFLECTED XSS AMAN ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    base = domain if domain.startswith("http") else "https://" + domain
+    base = base.rstrip("/")
+    penanda = "indra<test>12345"
+    for param in ["q","search","query","keyword","name"]:
+        url = f"{base}/?{param}=" + urllib.parse.quote(penanda)
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
+            isi = urllib.request.urlopen(req, timeout=10).read(200000).decode(errors="ignore")
+            if penanda in isi:
+                print(param, "RENTAN, penanda balik tanpa disaring")
+            elif "indra" in isi:
+                print(param, "balik tapi disaring, aman")
+            else:
+                print(param, "tidak balik, aman")
+        except Exception as e:
+            print(param, "gagal:", e)
