@@ -1367,3 +1367,46 @@ def menu132_pemburu_redirect_banyak():
                 break
         print(f"{domain}: {lompat} lompat -> {akhir}")
     input("\nTekan Enter buat balik ke menu...")
+
+def menu133_cek_satpam():
+    import urllib.request, urllib.error
+    print("\n=== 133 CEK SATPAM WEBSITE (WAF) ===")
+    domain = input("Domain (contoh tinyurl.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    url = "https://" + domain
+    headers = {}
+    status = "?"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"})
+        r = urllib.request.urlopen(req, timeout=10)
+        status = r.status
+        headers = {k.lower():v for k,v in r.headers.items()}
+    except urllib.error.HTTPError as e:
+        status = e.code
+        headers = {k.lower():v for k,v in e.headers.items()}
+    except Exception as e:
+        print("Gagal, jaringan putus / kelamaan nunggu")
+        input("\nTekan Enter buat balik ke menu...")
+        return
+    tanda = []
+    satpam = "gak ketahuan / gak ada"
+    server = headers.get("server","-")
+    if "cf-ray" in headers or "cloudflare" in server.lower():
+        satpam = "Cloudflare"; tanda.append("cf-ray ada")
+    if "x-sucuri-id" in headers or "sucuri" in server.lower():
+        satpam = "Sucuri"; tanda.append("x-sucuri ada")
+    if "x-iinfo" in headers or "imperva" in server.lower():
+        satpam = "Imperva"; tanda.append("x-iinfo ada")
+    if "x-amz-cf-id" in headers or "cloudfront" in server.lower():
+        satpam = "AWS CloudFront"; tanda.append("x-amz-cf ada")
+    if "x-served-by" in headers and "fastly" in str(headers).lower():
+        satpam = "Fastly"; tanda.append("fastly ada")
+    if "akamai" in server.lower() or "x-akamai" in str(headers):
+        satpam = "Akamai"; tanda.append("akamai ada")
+    if headers.get("cf-mitigated"):
+        tanda.append("cf-mitigated: " + headers["cf-mitigated"])
+    print(f"Domain: {domain}")
+    print(f"Status: {status}")
+    print(f"Server: {server}")
+    print(f"Satpam: {satpam}")
+    print("Tanda:", ", ".join(tanda) if tanda else "-")
+    input("\nTekan Enter buat balik ke menu...")
