@@ -1940,3 +1940,35 @@ def pemburu_parameter():
         print("Nama parameter:", ", ".join(params) if params else "-")
     except Exception as e:
         print("Gagal:", e)
+
+def laporan_cyber_final():
+    import urllib.request, urllib.error, re
+    print("=== 160 LAPORAN CYBER SECURITY FINAL ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    base = domain if domain.startswith("http") else "https://" + domain
+    base = base.rstrip("/")
+    skor = 0
+    try:
+        req = urllib.request.Request(base, headers={"User-Agent":"Mozilla/5.0"})
+        r = urllib.request.urlopen(req, timeout=15)
+        h = {k.lower(): v for k, v in r.headers.items()}
+        isi = r.read(300000).decode(errors="ignore")
+        print("URL :", r.url)
+        aman = bool(h.get("x-frame-options") or "frame-ancestors" in h.get("content-security-policy",""))
+        print("Clickjacking :", "AMAN" if aman else "RENTAN"); skor += aman
+        print("Server/WAF :", h.get("server","-")); skor += bool(h.get("server"))
+        mixed = re.findall(r'src=["\']http://', isi)
+        print("Mixed Content:", "AMAN" if not mixed else "RENTAN"); skor += not mixed
+        params = sorted(set(re.findall(r'[?&]([a-zA-Z_]+)=', isi)))
+        print("Parameter    :", ", ".join(params[:10]) or "-")
+    except Exception as e:
+        print("Gagal utama:", e)
+    bocor = 0
+    for path in ["/.env","/.git/config","/backup.zip","/phpinfo.php"]:
+        try:
+            req = urllib.request.Request(base+path, method="HEAD", headers={"User-Agent":"Mozilla/5.0"})
+            if urllib.request.urlopen(req, timeout=8).status == 200: bocor += 1
+        except Exception:
+            pass
+    print("File Sensitif:", "AMAN" if bocor == 0 else f"{bocor} KEBUKA"); skor += bocor == 0
+    print(f"\nSKOR CYBER SECURITY: {skor}/4")
