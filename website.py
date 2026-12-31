@@ -1792,3 +1792,21 @@ def cek_clickjacking():
             print("Hasil: RENTAN Clickjacking, bisa di-iframe website lain")
     except Exception as e:
         print("Gagal:", e)
+
+def cek_directory_listing():
+    import urllib.request, urllib.error
+    print("=== 152 CEK DIRECTORY LISTING ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    base = domain if domain.startswith("http") else "https://" + domain
+    base = base.rstrip("/")
+    for path in ["/","/images/","/uploads/","/backup/","/files/","/assets/"]:
+        try:
+            req = urllib.request.Request(base+path, headers={"User-Agent":"Mozilla/5.0"})
+            r = urllib.request.urlopen(req, timeout=10)
+            isi = r.read(5000).decode(errors="ignore").lower()
+            status = "RENTAN! Directory Listing kebuka" if "index of" in isi else "aman"
+            print(path, r.status, status)
+        except urllib.error.HTTPError as e:
+            print(path, e.code, "aman")
+        except Exception as e:
+            print(path, "gagal:", e)
