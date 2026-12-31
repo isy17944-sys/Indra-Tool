@@ -1736,3 +1736,38 @@ def pemburu_bahasa_banyak():
         except:
             print(f"{domain:18} : GAGAL")
     input("Tekan Enter buat balik ke menu...")
+
+def laporan_sultan_final():
+    import socket, ssl, urllib.request
+    print("=== 150 LAPORAN SULTAN FINAL ===")
+    domain = input("Domain (contoh google.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    skor = 0; hasil = []
+    try:
+        socket.getaddrinfo(domain,443,socket.AF_INET6); skor+=1; hasil.append("IPv6        : ADA")
+    except: hasil.append("IPv6        : TIDAK ADA")
+    try:
+        req = urllib.request.Request(f"https://{domain}",headers={"User-Agent":"Mozilla/5.0","Accept-Encoding":"gzip, deflate, br"})
+        with urllib.request.urlopen(req,timeout=5) as r:
+            h=r.headers
+            hasil.append(f"Status      : {r.status}"); skor+=1 if r.status==200 else 0
+            http3="ADA" if "h3" in h.get("Alt-Svc","") else "TIDAK ADA"; skor+=1 if http3=="ADA" else 0; hasil.append(f"HTTP/3      : {http3}")
+            enc=h.get("Content-Encoding","tidak ada"); skor+=1 if enc in ("br","gzip") else 0; hasil.append(f"Kompresi    : {enc}")
+            cache=h.get("CF-Cache-Status",h.get("Cache-Control","tidak ada")); skor+=1 if ("HIT" in cache or "max-age" in cache) else 0; hasil.append(f"Cache       : {cache}")
+            utf="UTF-8" if "utf-8" in h.get("Content-Type","").lower() else "bukan UTF-8"; skor+=1 if utf=="UTF-8" else 0; hasil.append(f"Charset     : {utf}")
+    except:
+        hasil.append("Website     : GAGAL DICEK")
+    subs=["www","mail","api","dev","admin","blog","shop","m","app","portal"]; hidup=0
+    for s in subs:
+        try: socket.gethostbyname(f"{s}.{domain}"); hidup+=1
+        except: pass
+    skor+=1 if hidup>0 else 0; hasil.append(f"Subdomain   : {hidup}/10 hidup")
+    try:
+        ctx=ssl.create_default_context()
+        with socket.create_connection((domain,443),timeout=5) as sock:
+            with ctx.wrap_socket(sock,server_hostname=domain) as ss:
+                tls=ss.version(); skor+=1 if tls=="TLSv1.3" else 0; hasil.append(f"TLS         : {tls}")
+    except: hasil.append("TLS         : GAGAL")
+    print(f"Domain      : {domain}")
+    for x in hasil: print(x)
+    print(f"SKOR SULTAN : {skor}/8" + (" SEMPURNA" if skor==8 else ""))
+    input("Tekan Enter buat balik ke menu...")
