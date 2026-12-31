@@ -1846,3 +1846,21 @@ def hash_identifier():
         print("Jenis:", jenis.get(len(h), "Hex tidak dikenal"))
     else:
         print("Jenis: bukan hash hex biasa, mungkin Base64 / token")
+
+def cek_mixed_content():
+    import urllib.request, re
+    print("=== 155 CEK MIXED CONTENT ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    url = domain if domain.startswith("http") else "https://" + domain
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
+        r = urllib.request.urlopen(req, timeout=15)
+        isi = r.read(300000).decode(errors="ignore")
+        http = sorted(set(re.findall(r'src=["\'](http://[^"\']+)', isi)))
+        print("URL :", r.url)
+        print("Link HTTP ketemu:", len(http))
+        for x in http[:10]:
+            print("-", x[:100])
+        print("Hasil:", "RENTAN Mixed Content" if http else "AMAN, semua HTTPS")
+    except Exception as e:
+        print("Gagal:", e)
