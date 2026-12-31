@@ -1587,3 +1587,18 @@ def pemburu_modern_banyak():
         except: pass
         print(f"{domain:18} : {skor}/3" + (" SEMPURNA" if skor==3 else ""))
     input("Tekan Enter buat balik ke menu...")
+
+def cek_kompresi():
+    import urllib.request
+    print("=== 142 CEK KOMPRESI WEBSITE ===")
+    domain = input("Domain (contoh google.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    try:
+        req = urllib.request.Request(f"https://{domain}",headers={"User-Agent":"Mozilla/5.0","Accept-Encoding":"gzip, deflate, br"})
+        with urllib.request.urlopen(req,timeout=5) as r:
+            enc = r.headers.get("Content-Encoding","tidak ada")
+            print(f"Domain   : {domain}")
+            print(f"Kompresi : {enc}")
+            print("Status   : MODERN (brotli)" if enc=="br" else "Status   : BAGUS (gzip)" if enc=="gzip" else "Status   : BELUM DIKOMPRES")
+    except Exception as e:
+        print(f"Gagal: {e}")
+    input("Tekan Enter buat balik ke menu...")
