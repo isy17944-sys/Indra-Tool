@@ -1880,3 +1880,24 @@ def pemburu_file_sensitif():
             print(path, e.code, "aman")
         except Exception as e:
             print(path, "gagal:", e)
+
+def cek_open_redirect():
+    import urllib.request, urllib.error
+    print("=== 157 CEK OPEN REDIRECT ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    base = domain if domain.startswith("http") else "https://" + domain
+    base = base.rstrip("/")
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    opener = urllib.request.build_opener(NoRedirect)
+    for param in ["next","url","redirect","return","continue"]:
+        url = f"{base}/?{param}=https://example.com"
+        try:
+            r = opener.open(url, timeout=10)
+            print(param, r.status, "aman")
+        except urllib.error.HTTPError as e:
+            loc = e.headers.get("Location","")
+            print(param, e.code, "RENTAN -> "+loc if loc.startswith("https://example.com") else "aman")
+        except Exception as e:
+            print(param, "gagal:", e)
