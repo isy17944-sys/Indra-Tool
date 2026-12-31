@@ -1864,3 +1864,19 @@ def cek_mixed_content():
         print("Hasil:", "RENTAN Mixed Content" if http else "AMAN, semua HTTPS")
     except Exception as e:
         print("Gagal:", e)
+
+def pemburu_file_sensitif():
+    import urllib.request, urllib.error
+    print("=== 156 PEMBURU FILE SENSITIF ===")
+    domain = input("Domain (contoh google.com): ").strip()
+    base = domain if domain.startswith("http") else "https://" + domain
+    base = base.rstrip("/")
+    for path in ["/.env","/.git/config","/backup.zip","/database.sql","/wp-config.php.bak","/.DS_Store","/phpinfo.php"]:
+        try:
+            req = urllib.request.Request(base+path, method="HEAD", headers={"User-Agent":"Mozilla/5.0"})
+            r = urllib.request.urlopen(req, timeout=10)
+            print(path, r.status, "KEBUKA! Perlu dicek" if r.status == 200 else "aman")
+        except urllib.error.HTTPError as e:
+            print(path, e.code, "aman")
+        except Exception as e:
+            print(path, "gagal:", e)
