@@ -1705,3 +1705,19 @@ def pemburu_kecepatan_banyak():
         except: pass
         print(f"{domain:18} : {skor}/4" + (" SEMPURNA" if skor==4 else ""))
     input("Tekan Enter buat balik ke menu...")
+
+def cek_bahasa_website():
+    import urllib.request
+    print("=== 148 CEK BAHASA WEBSITE ===")
+    domain = input("Domain (contoh google.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    try:
+        req = urllib.request.Request(f"https://{domain}",headers={"User-Agent":"Mozilla/5.0"})
+        with urllib.request.urlopen(req,timeout=5) as r:
+            h = r.headers
+            print(f"Domain   : {domain}")
+            print(f"Bahasa   : {h.get('Content-Language','tidak disebut')}")
+            print(f"Tipe     : {h.get('Content-Type','tidak ada')}")
+            print("Charset  : UTF-8 MODERN" if "utf-8" in h.get('Content-Type','').lower() else "Charset  : bukan UTF-8")
+    except Exception as e:
+        print(f"Gagal: {e}")
+    input("Tekan Enter buat balik ke menu...")
