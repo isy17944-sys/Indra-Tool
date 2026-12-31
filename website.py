@@ -1633,3 +1633,18 @@ def cek_cache():
     except Exception as e:
         print(f"Gagal: {e}")
     input("Tekan Enter buat balik ke menu...")
+
+def pemburu_cache_banyak():
+    import urllib.request
+    print("=== 145 PEMBURU CACHE BANYAK ===")
+    domains = ["google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id"]
+    for domain in domains:
+        try:
+            req = urllib.request.Request(f"https://{domain}",headers={"User-Agent":"Mozilla/5.0"})
+            with urllib.request.urlopen(req,timeout=5) as r:
+                cf = r.headers.get("CF-Cache-Status","-")
+                cc = r.headers.get("Cache-Control","tidak ada")
+                print(f"{domain:18} : CF={cf} | {cc[:30]}")
+        except:
+            print(f"{domain:18} : GAGAL")
+    input("Tekan Enter buat balik ke menu...")
