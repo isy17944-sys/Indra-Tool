@@ -1810,3 +1810,24 @@ def cek_directory_listing():
             print(path, e.code, "aman")
         except Exception as e:
             print(path, "gagal:", e)
+
+def deteksi_waf():
+    import urllib.request, urllib.error
+    print("=== 153 DETEKSI WAF ===")
+    domain = input("Domain (contoh cloudflare.com): ").strip()
+    url = domain if domain.startswith("http") else "https://" + domain
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
+        r = urllib.request.urlopen(req, timeout=15)
+        h = {k.lower(): v.lower() for k, v in r.headers.items()}
+        gabung = str(h)
+        tanda = [("Cloudflare","cloudflare"),("Akamai","akamai"),("Sucuri","sucuri"),("Incapsula/Imperva","incap"),("AWS WAF/CloudFront","cloudfront"),("Fastly","fastly"),("F5 BIG-IP","bigip"),("ModSecurity","mod_security"),("Wordfence","wordfence")]
+        ketemu = [nama for nama, kata in tanda if kata in gabung]
+        print("URL :", r.url)
+        print("Server :", h.get("server","-"))
+        print("WAF/CDN :", ", ".join(ketemu) if ketemu else "Tidak terdeteksi")
+        print("CF-Ray :", h.get("cf-ray","-"))
+    except urllib.error.HTTPError as e:
+        print("Status:", e.code, dict(e.headers).get("Server","-"))
+    except Exception as e:
+        print("Gagal:", e)
