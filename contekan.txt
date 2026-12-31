@@ -1,0 +1,28 @@
+=== TERMUX PAPAI ===
+pwd = aku di folder mana
+ls = lihat isi folder
+cd namafolder = masuk folder
+cd .. = kembali naik satu
+mkdir nama = buat folder
+touch nama.txt = buat file kosong
+cat nama.txt = baca isi file
+echo "kata" > nama.txt = tulis isi file
+cd ~/indra-tool && python indra_v19.py = buka tool
+
+=== PYTHON PAPAI ===
+print("halo") = nampilin tulisan
+nama = input("Nama: ") = nanya pengguna
+if umur > 17: = kalo bener
+else: = kalo salah
+for i in range(5): = ulang 5 kali
+def menu135(): = buat fungsi menu
+try: = coba jalan
+except Exception as e: = tangkap error
+
+=== GIT PAPAI ===
+git switch -c fitur-menuXXX = cabang baru
+git add . = siapin perubahan
+git commit -m "pesan" = simpan
+git switch main = balik utama
+git merge fitur-menuXXX = gabungin
+git push = kirim ke GitHub

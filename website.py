@@ -1443,3 +1443,14 @@ def menu134_pemburu_satpam():
             satpam = "Akamai"
         print(f"{domain}: {satpam} ({status})")
     input("\nTekan Enter buat balik ke menu...")
+
+def menu135_contekan():
+    import os
+    print("\n=== 135 CONTEKAN PERINTAH ===")
+    jalan = os.path.expanduser("~/contekan.txt")
+    if not os.path.exists(jalan): jalan = "contekan.txt"
+    if os.path.exists(jalan):
+        print(open(jalan).read())
+    else:
+        print("File contekan.txt belum ada papai")
+    input("Tekan Enter buat balik ke menu...")
