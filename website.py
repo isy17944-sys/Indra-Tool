@@ -1491,3 +1491,19 @@ def pemburu_subdomain_banyak():
     hasil.sort(reverse=True)
     print(f"Pemenang: {hasil[0][1]} ({hasil[0][0]}/10)")
     input("Tekan Enter buat balik ke menu...")
+
+def cek_tls():
+    import socket, ssl
+    print("=== 138 CEK TLS WEBSITE ===")
+    domain = input("Domain (contoh google.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    try:
+        ctx = ssl.create_default_context()
+        with socket.create_connection((domain,443),timeout=5) as sock:
+            with ctx.wrap_socket(sock,server_hostname=domain) as ss:
+                print(f"Domain : {domain}")
+                print(f"TLS    : {ss.version()}")
+                print(f"Cipher : {ss.cipher()[0]}")
+                print("Status : AMAN" if ss.version()=="TLSv1.3" else "Status : CUKUP, belum TLS 1.3")
+    except Exception as e:
+        print(f"Gagal: {e}")
+    input("Tekan Enter buat balik ke menu...")
