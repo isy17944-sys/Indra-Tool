@@ -1410,3 +1410,36 @@ def menu133_cek_satpam():
     print(f"Satpam: {satpam}")
     print("Tanda:", ", ".join(tanda) if tanda else "-")
     input("\nTekan Enter buat balik ke menu...")
+
+def menu134_pemburu_satpam():
+    import urllib.request, urllib.error
+    print("\n=== 134 PEMBURU SATPAM ===")
+    daftar = ["google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id","detik.com","kompas.com"]
+    for domain in daftar:
+        headers = {}
+        status = "?"
+        try:
+            req = urllib.request.Request("https://"+domain, headers={"User-Agent":"Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"})
+            r = urllib.request.urlopen(req, timeout=10)
+            status = r.status
+            headers = {k.lower():v for k,v in r.headers.items()}
+        except urllib.error.HTTPError as e:
+            status = e.code
+            headers = {k.lower():v for k,v in e.headers.items()}
+        except Exception:
+            print(f"{domain}: gagal, jaringan putus / kelamaan nunggu")
+            continue
+        server = headers.get("server","-").lower()
+        satpam = "gak ketahuan / gak ada"
+        if "cf-ray" in headers or "cloudflare" in server:
+            satpam = "Cloudflare"
+        elif "x-sucuri-id" in headers or "sucuri" in server:
+            satpam = "Sucuri"
+        elif "x-iinfo" in headers or "imperva" in server:
+            satpam = "Imperva"
+        elif "x-amz-cf-id" in headers or "cloudfront" in server:
+            satpam = "AWS CloudFront"
+        elif "akamai" in server:
+            satpam = "Akamai"
+        print(f"{domain}: {satpam} ({status})")
+    input("\nTekan Enter buat balik ke menu...")
