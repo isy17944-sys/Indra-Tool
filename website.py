@@ -1526,3 +1526,42 @@ def pemburu_tls_banyak():
             print(f"{domain:18} : GAGAL")
     print(f"TLS 1.3: {aman}/5 website")
     input("Tekan Enter buat balik ke menu...")
+
+def laporan_modern_final():
+    import socket, ssl, urllib.request
+    print("=== 140 LAPORAN MODERN FINAL ===")
+    domain = input("Domain (contoh google.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    skor = 0
+    try:
+        socket.getaddrinfo(domain,443,socket.AF_INET6)
+        ipv6 = "ADA"; skor += 1
+    except:
+        ipv6 = "TIDAK ADA"
+    try:
+        req = urllib.request.Request(f"https://{domain}",method="HEAD",headers={"User-Agent":"Mozilla/5.0"})
+        alt = urllib.request.urlopen(req,timeout=5).headers.get("Alt-Svc","")
+        http3 = "ADA" if "h3" in alt else "TIDAK ADA"
+        if http3 == "ADA": skor += 1
+    except:
+        http3 = "TIDAK ADA"
+    subs = ["www","mail","api","dev","admin","blog","shop","m","app","portal"]
+    hidup = 0
+    for s in subs:
+        try:
+            socket.gethostbyname(f"{s}.{domain}"); hidup += 1
+        except: pass
+    try:
+        ctx = ssl.create_default_context()
+        with socket.create_connection((domain,443),timeout=5) as sock:
+            with ctx.wrap_socket(sock,server_hostname=domain) as ss:
+                tls = ss.version()
+                if tls == "TLSv1.3": skor += 1
+    except:
+        tls = "GAGAL"
+    print(f"Domain    : {domain}")
+    print(f"IPv6      : {ipv6}")
+    print(f"HTTP/3    : {http3}")
+    print(f"Subdomain : {hidup}/10 hidup")
+    print(f"TLS       : {tls}")
+    print(f"SKOR MODERN: {skor}/3" + (" SEMPURNA" if skor==3 else ""))
+    input("Tekan Enter buat balik ke menu...")
