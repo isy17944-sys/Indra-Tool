@@ -1922,3 +1922,21 @@ def cek_reflected_xss():
                 print(param, "tidak balik, aman")
         except Exception as e:
             print(param, "gagal:", e)
+
+def pemburu_parameter():
+    import urllib.request, re
+    from urllib.parse import urlparse, parse_qs
+    print("=== 159 PEMBURU PARAMETER URL ===")
+    domain = input("Domain (contoh detik.com): ").strip()
+    url = domain if domain.startswith("http") else "https://" + domain
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
+        isi = urllib.request.urlopen(req, timeout=15).read(300000).decode(errors="ignore")
+        links = sorted(set(re.findall(r'href=["\']([^"\']*\?[^"\']+)', isi)))
+        print("Link berparameter ketemu:", len(links))
+        for x in links[:15]:
+            print("-", x[:110])
+        params = sorted(set(k for x in links for k in parse_qs(urlparse(x).query)))
+        print("Nama parameter:", ", ".join(params) if params else "-")
+    except Exception as e:
+        print("Gagal:", e)
