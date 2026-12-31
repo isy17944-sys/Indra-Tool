@@ -1565,3 +1565,25 @@ def laporan_modern_final():
     print(f"TLS       : {tls}")
     print(f"SKOR MODERN: {skor}/3" + (" SEMPURNA" if skor==3 else ""))
     input("Tekan Enter buat balik ke menu...")
+
+def pemburu_modern_banyak():
+    import socket, ssl, urllib.request
+    print("=== 141 PEMBURU MODERN BANYAK ===")
+    domains = ["google.com","cloudflare.com","facebook.com","tokopedia.com","shopee.co.id"]
+    for domain in domains:
+        skor = 0
+        try:
+            socket.getaddrinfo(domain,443,socket.AF_INET6); skor += 1
+        except: pass
+        try:
+            req = urllib.request.Request(f"https://{domain}",method="HEAD",headers={"User-Agent":"Mozilla/5.0"})
+            if "h3" in urllib.request.urlopen(req,timeout=5).headers.get("Alt-Svc",""): skor += 1
+        except: pass
+        try:
+            ctx = ssl.create_default_context()
+            with socket.create_connection((domain,443),timeout=5) as sock:
+                with ctx.wrap_socket(sock,server_hostname=domain) as ss:
+                    if ss.version() == "TLSv1.3": skor += 1
+        except: pass
+        print(f"{domain:18} : {skor}/3" + (" SEMPURNA" if skor==3 else ""))
+    input("Tekan Enter buat balik ke menu...")
