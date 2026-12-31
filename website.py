@@ -1648,3 +1648,36 @@ def pemburu_cache_banyak():
         except:
             print(f"{domain:18} : GAGAL")
     input("Tekan Enter buat balik ke menu...")
+
+def laporan_kecepatan_final():
+    import socket, ssl, urllib.request
+    print("=== 146 LAPORAN KECEPATAN FINAL ===")
+    domain = input("Domain (contoh cloudflare.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    skor = 0
+    try:
+        req = urllib.request.Request(f"https://{domain}",headers={"User-Agent":"Mozilla/5.0","Accept-Encoding":"gzip, deflate, br"})
+        with urllib.request.urlopen(req,timeout=5) as r:
+            h = r.headers
+            http3 = "ADA" if "h3" in h.get("Alt-Svc","") else "TIDAK ADA"
+            if http3 == "ADA": skor += 1
+            enc = h.get("Content-Encoding","tidak ada")
+            if enc in ("br","gzip"): skor += 1
+            cache = h.get("CF-Cache-Status", h.get("Cache-Control","tidak ada"))
+            if "HIT" in cache or "max-age" in cache: skor += 1
+    except:
+        http3 = enc = cache = "GAGAL"
+    try:
+        ctx = ssl.create_default_context()
+        with socket.create_connection((domain,443),timeout=5) as sock:
+            with ctx.wrap_socket(sock,server_hostname=domain) as ss:
+                tls = ss.version()
+                if tls == "TLSv1.3": skor += 1
+    except:
+        tls = "GAGAL"
+    print(f"Domain   : {domain}")
+    print(f"HTTP/3   : {http3}")
+    print(f"Kompresi : {enc}")
+    print(f"Cache    : {cache}")
+    print(f"TLS      : {tls}")
+    print(f"SKOR KECEPATAN: {skor}/4" + (" SEMPURNA" if skor==4 else ""))
+    input("Tekan Enter buat balik ke menu...")
