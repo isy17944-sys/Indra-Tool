@@ -2757,3 +2757,14 @@ def cek_path_traversal():
             print(f"OK: {nama}={nilai[0]}")
     skor = max(skor, 0)
     print(f"SKOR: {skor}/100")
+def cek_command_injection():
+    from urllib.parse import urlparse, parse_qs, unquote
+    print("=== 186 CEK COMMAND INJECTION PARAMETER ===")
+    url=input("URL papai sendiri: ").strip()
+    q=parse_qs(urlparse(url).query)
+    bahaya=[";","&&","||","|",chr(96),"$(",">","<"]
+    skor=100
+    print("WASPADA: Tidak ada parameter") if not q else None
+    skor=50 if not q else skor
+    [print(f"BAHAYA: {k}={v[0]}") or globals().__setitem__("x",1) for k,v in q.items() if any(b in unquote(v[0]) for b in bahaya)]
+    print(f"SKOR: {skor if not q else (60 if any(any(b in unquote(v[0]) for b in bahaya) for v in q.values()) else 100)}/100")
