@@ -2385,3 +2385,45 @@ def cek_api():
     except:
         print("[!] Isi bukan JSON valid")
     print("\nSKOR API :", max(skor,0), "/ 100")
+
+def pemburu_api():
+    import urllib.request, urllib.error
+    print("=== 176 PEMBURU API BANYAK ===")
+    teks = input("URL API papai, pisah koma: ").strip()
+    urls = [u.strip() for u in teks.replace(" ", ",").split(",") if u.strip()]
+    if not urls:
+        print("[!] Belum ada URL papai")
+        return
+    hasil = []
+    for url in urls:
+        if not url.startswith("http"):
+            url = "https://" + url
+        skor = 0
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "INDRA-TOOL/176"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                status = r.status
+                ctype = r.headers.get("Content-Type", "-")
+                xcto = r.headers.get("X-Content-Type-Options")
+            if url.startswith("https://"): skor += 25
+            if status == 200: skor += 25
+            if "json" in ctype.lower(): skor += 25
+            if xcto: skor += 25
+            print(f"\n{url}")
+            print(f"Status : {status}")
+            print(f"Content-Type : {ctype}")
+            print("[OK] Ada X-Content-Type-Options" if xcto else "[!] Tidak ada header X-Content-Type-Options")
+            print(f"SKOR API : {skor} / 100")
+        except Exception as e:
+            print(f"\n{url}")
+            print(f"Gagal buka API: {e}")
+            print("SKOR API : 0 / 100")
+            skor = 0
+        hasil.append((skor, url))
+    hasil.sort(reverse=True)
+    rata = sum(s for s, u in hasil) // len(hasil)
+    print("\n=== HASIL PEMBURU API ===")
+    for skor, url in hasil:
+        print(f"{skor}/100  {url}")
+    print(f"RATA-RATA SKOR : {rata} / 100")
+    print(f"TERBAIK : {hasil[0][1]} ({hasil[0][0]}/100)")
