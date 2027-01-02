@@ -2427,3 +2427,60 @@ def pemburu_api():
         print(f"{skor}/100  {url}")
     print(f"RATA-RATA SKOR : {rata} / 100")
     print(f"TERBAIK : {hasil[0][1]} ({hasil[0][0]}/100)")
+
+def laporan_api():
+    import urllib.request
+    print("=== 177 LAPORAN API FINAL ===")
+    url = input("URL API papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    skor = 0
+    saran = []
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "INDRA-TOOL/177"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            status = r.status
+            h = r.headers
+        ctype = h.get("Content-Type", "-")
+        print(f"\nURL : {url}")
+        print(f"Status : {status}")
+        print(f"Content-Type : {ctype}")
+        if url.startswith("https://"):
+            skor += 20; print("[OK] HTTPS aktif (+20)")
+        else:
+            print("[!] Masih HTTP"); saran.append("Pindah ke HTTPS")
+        if status == 200:
+            skor += 20; print("[OK] Status 200 (+20)")
+        else:
+            print(f"[!] Status bukan 200"); saran.append("Cek kenapa status bukan 200")
+        if "json" in ctype.lower():
+            skor += 20; print("[OK] Format JSON (+20)")
+        else:
+            print("[!] Bukan JSON"); saran.append("API sebaiknya balas JSON")
+        if h.get("X-Content-Type-Options"):
+            skor += 15; print("[OK] X-Content-Type-Options ada (+15)")
+        else:
+            print("[!] Tidak ada X-Content-Type-Options"); saran.append("Tambah header X-Content-Type-Options: nosniff")
+        if h.get("Strict-Transport-Security"):
+            skor += 15; print("[OK] HSTS ada (+15)")
+        else:
+            print("[!] Tidak ada HSTS"); saran.append("Tambah header Strict-Transport-Security")
+        cors = h.get("Access-Control-Allow-Origin", "")
+        if cors == "*":
+            print("[!] CORS terbuka untuk semua (*)"); saran.append("Batasi CORS, jangan pakai *")
+        else:
+            skor += 10; print("[OK] CORS tidak terbuka bebas (+10)")
+        server = h.get("Server")
+        if server:
+            print(f"[!] Server bocor info: {server}"); saran.append("Sembunyikan header Server")
+        print(f"\nSKOR API FINAL : {skor} / 100")
+        vonis = "AMAN" if skor >= 80 else "LUMAYAN" if skor >= 50 else "BERISIKO"
+        print(f"VONIS : {vonis}")
+        if saran:
+            print("\nSARAN PERBAIKAN:")
+            for i, x in enumerate(saran, 1):
+                print(f"{i}. {x}")
+        else:
+            print("\nTidak ada saran, API papai udah rapi.")
+    except Exception as e:
+        print(f"Gagal buka API: {e}")
