@@ -2285,3 +2285,27 @@ def bikin_jwt():
     print(token)
     print("\nBerlaku 1 jam. Coba cek token ini pakai menu 171 ya")
     print("Ingat: kata rahasia jangan dibagikan, itu kunci servernya")
+
+def verifikasi_jwt():
+    import base64, json, time, hmac, hashlib
+    print("=== 173 VERIFIKASI JWT ===")
+    token = input("Token: ").strip()
+    rahasia = input("Kata rahasia server: ").strip()
+    bagian = token.split(".")
+    if len(bagian) != 3:
+        print("Bukan JWT papai, harus 3 bagian")
+        return
+    pesan = bagian[0] + "." + bagian[1]
+    tanda_asli = base64.urlsafe_b64encode(hmac.new(rahasia.encode(), pesan.encode(), hashlib.sha256).digest()).decode().rstrip("=")
+    if hmac.compare_digest(tanda_asli, bagian[2]):
+        print("\nHASIL : ASLI, tanda tangan cocok")
+    else:
+        print("\nHASIL : PALSU / kata rahasia salah, tanda tangan tidak cocok")
+        return
+    s = bagian[1] + "=" * (-len(bagian[1]) % 4)
+    isi = json.loads(base64.urlsafe_b64decode(s))
+    print("Isi token :", isi)
+    if "exp" in isi and isi["exp"] < time.time():
+        print("[!] Token sudah kadaluarsa")
+    else:
+        print("[OK] Token masih berlaku")
