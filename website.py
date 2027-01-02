@@ -2188,3 +2188,25 @@ def cek_sqli():
         print("Panjang asli:", len(asli), "| Panjang suntik:", len(suntik))
     else:
         print("HASIL : Tidak ada tanda SQLi error")
+
+def pemburu_sqli_banyak():
+    import urllib.parse
+    print("=== 169 PEMBURU PARAMETER BERISIKO ===")
+    print("Buat audit website papai sendiri ya")
+    data = input("URL pisah koma (contoh https://site.com/?id=1,https://site.com/?q=tes): ").strip()
+    urls = [u.strip() for u in data.split(",") if u.strip()]
+    if not urls:
+        print("URL kosong papai")
+        return
+    for i, url in enumerate(urls, 1):
+        p = urllib.parse.urlparse(url)
+        param = urllib.parse.parse_qs(p.query)
+        print(f"\n[{i}] {url}")
+        print("HTTPS :", "YA aman" if p.scheme == "https" else "BELUM, waspada")
+        print("Parameter :", ", ".join(param.keys()) if param else "tidak ada")
+        print("Jumlah parameter :", len(param))
+        if param:
+            print("Saran : di server pakai prepared statement, jangan gabung input langsung ke query SQL")
+        else:
+            print("Hasil : tidak ada parameter, risiko dari URL kecil")
+    print("\nSelesai papai, total dicek:", len(urls))
