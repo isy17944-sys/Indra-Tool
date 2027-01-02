@@ -2343,3 +2343,45 @@ def laporan_jwt_final():
         print("[OK] Tidak ada password/secret di isi token")
     print("\nSKOR JWT :", max(skor,0), "/ 100")
     print("Ingat papai: isi JWT bisa dibaca siapa aja, jangan taruh rahasia di dalamnya")
+
+def cek_api():
+    import urllib.request, json
+    print("=== 175 CEK KEAMANAN API ===")
+    url = input("URL API papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0","Accept":"application/json"})
+        r = urllib.request.urlopen(req, timeout=10)
+        isi = r.read().decode(errors="ignore")
+        head = dict(r.headers)
+        kode = r.status
+    except Exception as e:
+        print("Gagal buka API:", e)
+        return
+    skor = 100
+    print("\nURL :", url)
+    print("Status :", kode)
+    if url.startswith("https://"):
+        print("[OK] HTTPS aktif")
+    else:
+        print("[!] Belum HTTPS"); skor -= 30
+    tipe = head.get("Content-Type","")
+    print("Content-Type :", tipe or "-")
+    if "json" in tipe:
+        print("[OK] Jawaban JSON")
+    else:
+        print("[!] Bukan JSON"); skor -= 10
+    for h in ["Strict-Transport-Security","X-Content-Type-Options","Cache-Control"]:
+        if h in head:
+            print("[OK] Ada header", h)
+        else:
+            print("[!] Tidak ada header", h); skor -= 10
+    if "Server" in head:
+        print("[!] Server bocor:", head["Server"]); skor -= 10
+    try:
+        json.loads(isi)
+        print("[OK] Isi JSON valid, panjang", len(isi))
+    except:
+        print("[!] Isi bukan JSON valid")
+    print("\nSKOR API :", max(skor,0), "/ 100")
