@@ -2734,3 +2734,26 @@ def cek_ssrf():
     skor = max(0, skor)
     print(f"SKOR: {skor}/100")
     print("Saran: server jangan mau fetch URL dari user tanpa whitelist ya papai")
+def cek_path_traversal():
+    from urllib.parse import urlparse, parse_qs, unquote
+    print("=== 185 CEK PATH TRAVERSAL PARAMETER ===")
+    url = input("URL papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    q = parse_qs(urlparse(url).query)
+    if not q:
+        print("WASPADA: Tidak ada parameter, contoh ?file=../etc/passwd")
+        print("SKOR: 50/100")
+        return
+    bahaya = ["../", "..\\", "%2e%2e", "/etc/passwd", "boot.ini", "win.ini", "....//"]
+    skor = 100
+    for nama, nilai in q.items():
+        isi = unquote(nilai[0]).lower()
+        kena = [b for b in bahaya if b in isi]
+        if kena:
+            print(f"BAHAYA: {nama}={nilai[0]} -> {kena}")
+            skor -= 40
+        else:
+            print(f"OK: {nama}={nilai[0]}")
+    skor = max(skor, 0)
+    print(f"SKOR: {skor}/100")
