@@ -2019,3 +2019,28 @@ def pemburu_cors_banyak():
         except Exception as e:
             print(domain, "=> GAGAL:", e)
     print("Total dicek:", len(domains), "| BAHAYA:", bahaya)
+
+def cek_host_header():
+    import socket, ssl
+    print("=== 163 CEK HOST HEADER INJECTION ===")
+    domain = input("Domain (contoh google.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    try:
+        ctx = ssl.create_default_context()
+        s = ctx.wrap_socket(socket.create_connection((domain,443),timeout=10), server_hostname=domain)
+        req = f"GET / HTTP/1.1\r\nHost: evil.com\r\nUser-Agent: Mozilla/5.0\r\nConnection: close\r\n\r\n"
+        s.sendall(req.encode())
+        data = s.recv(8192).decode(errors="ignore")
+        s.close()
+        status = data.splitlines()[0] if data else "-"
+        print("Domain :", domain)
+        print("Host palsu : evil.com")
+        print("Status :", status)
+        if "evil.com" in data.lower():
+            print("Hasil : WASPADA, evil.com muncul di balasan website")
+            for line in data.splitlines():
+                if "evil.com" in line.lower():
+                    print("Bukti :", line.strip())
+        else:
+            print("Hasil : AMAN, website tidak ketipu Host palsu")
+    except Exception as e:
+        print("Gagal:", e)
