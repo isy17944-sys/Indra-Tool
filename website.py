@@ -2798,3 +2798,12 @@ def cek_xxe():
     kena=[p for p in pola if p in isi]
     print(f"BAHAYA XXE: {kena}" if kena else "OK XXE")
     print(f"SKOR: {60 if kena else 100}/100")
+def cek_ldap():
+    from urllib.parse import unquote
+    print("=== 190 CEK LDAP INJECTION PARAMETER ===")
+    url=input("URL papai sendiri: ").strip()
+    isi=unquote(url).lower()
+    pola=["*)(",")(","*))","uid=*","cn=*","objectclass=*"]
+    kena=[p for p in pola if p in isi]
+    print(f"BAHAYA LDAP: {kena}" if kena else "OK LDAP")
+    print(f"SKOR: {60 if kena else 100}/100")
