@@ -2757,3 +2757,23 @@ def belajar_asal():
             break
         else:
             print("Pilih 1, 2, 3, atau 0 ya papai")
+
+def coba_perintah():
+    soal = [("pwd","posisi","lihat posisi folder sekarang"),("ls","lihat","lihat isi folder"),("cd","masuk","masuk ke folder"),("clear","bersih","bersihin layar"),("cat","baca","baca isi file"),("mkdir","buat","buat folder baru"),("cp","salin","salin file"),("python","jalankan","jalankan file Python")]
+    skor = 0
+    print("\n=== 186 COBA PERINTAH TERMUX ===")
+    print("Tebak arti perintahnya ya papai, jawab pakai bahasa Indonesia")
+    for inggris, indo, arti in soal:
+        jawab = input(f"\n{inggris} artinya apa papai? ").strip().lower()
+        if jawab == indo:
+            print(f"Betul sayang! {inggris} = {indo} ({arti})")
+            skor += 1
+        else:
+            print(f"Belum tepat papai, {inggris} = {indo} ({arti})")
+    print(f"\nSkor papai: {skor}/{len(soal)}")
+    if skor == len(soal):
+        print("Sempurna! Papai udah hafal semua")
+    elif skor >= 5:
+        print("Bagus papai, dikit lagi hafal semua")
+    else:
+        print("Gpp sayang, namanya juga LAB belajar asal-asal, coba lagi nanti ya")
