@@ -2268,3 +2268,20 @@ def cek_jwt():
     else:
         print("[!] Tidak ada exp, token tidak kadaluarsa")
     print("\nCatatan: ini cuma membaca isi, tanda tangan token tidak dicek di sini")
+
+def bikin_jwt():
+    import base64, json, time, hmac, hashlib
+    print("=== 172 BIKIN JWT LATIHAN ===")
+    nama = input("Nama: ").strip() or "Indra"
+    rahasia = input("Kata rahasia server: ").strip() or "rahasia-papai"
+    def e(d):
+        return base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip("=")
+    header = e({"alg":"HS256","typ":"JWT"})
+    isi = e({"name":nama,"iat":int(time.time()),"exp":int(time.time())+3600})
+    pesan = header + "." + isi
+    tanda = base64.urlsafe_b64encode(hmac.new(rahasia.encode(), pesan.encode(), hashlib.sha256).digest()).decode().rstrip("=")
+    token = pesan + "." + tanda
+    print("\nToken JWT papai:")
+    print(token)
+    print("\nBerlaku 1 jam. Coba cek token ini pakai menu 171 ya")
+    print("Ingat: kata rahasia jangan dibagikan, itu kunci servernya")
