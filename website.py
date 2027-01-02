@@ -2780,3 +2780,12 @@ def laporan_parameter_final():
         print(f"BAHAYA {nama}: {kena}" if kena else f"OK {nama}")
         skor-=30 if kena else 0
     print(f"SKOR FINAL: {max(skor,0)}/100")
+def cek_ssti():
+    from urllib.parse import unquote
+    print("=== 188 CEK SSTI PARAMETER ===")
+    url=input("URL papai sendiri: ").strip()
+    isi=unquote(url).lower()
+    pola=["{{","}}",chr(36)+"{","#{","7*7","config","__class__"]
+    kena=[p for p in pola if p in isi]
+    print(f"BAHAYA SSTI: {kena}" if kena else "OK SSTI")
+    print(f"SKOR: {60 if kena else 100}/100")
