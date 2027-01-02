@@ -1972,3 +1972,26 @@ def laporan_cyber_final():
             pass
     print("File Sensitif:", "AMAN" if bocor == 0 else f"{bocor} KEBUKA"); skor += bocor == 0
     print(f"\nSKOR CYBER SECURITY: {skor}/4")
+
+def cek_cors_lanjutan():
+    import urllib.request
+    print("=== 161 CEK CORS LANJUTAN ===")
+    domain = input("Domain (contoh google.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    req = urllib.request.Request("https://"+domain, headers={"User-Agent":"Mozilla/5.0","Origin":"https://evil.com"})
+    try:
+        r = urllib.request.urlopen(req, timeout=10)
+        acao = r.headers.get("Access-Control-Allow-Origin","-")
+        acac = r.headers.get("Access-Control-Allow-Credentials","-")
+        print("Domain :", domain)
+        print("Allow-Origin :", acao)
+        print("Allow-Credentials :", acac)
+        if acao == "https://evil.com" and acac.lower() == "true":
+            print("Hasil : BAHAYA! Origin jahat diizinkan + credentials")
+        elif acao == "*":
+            print("Hasil : WASPADA, semua website diizinkan (*)")
+        elif acao == "https://evil.com":
+            print("Hasil : WASPADA, Origin dipantulkan")
+        else:
+            print("Hasil : AMAN, Origin jahat tidak diizinkan")
+    except Exception as e:
+        print("Gagal:", e)
