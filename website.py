@@ -2654,3 +2654,26 @@ def cek_api_key_bocor():
     skor = max(0, skor)
     print(f"SKOR: {skor}/100")
     print("Saran: API key taruh di header Authorization, jangan di URL ya papai")
+
+def pemburu_api_key_banyak():
+    import urllib.parse, re
+    print("=== 182 PEMBURU API KEY BANYAK ===")
+    print("Pisah pakai koma ya papai")
+    data = input("URL papai sendiri: ").strip()
+    urls = [u.strip() for u in data.split(",") if u.strip()]
+    bahaya = ["api_key","apikey","api-key","key","token","access_token","auth","secret","password","passwd","private_key"]
+    bocor = 0
+    for url in urls:
+        if not url.startswith("http"):
+            url = "https://" + url
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+        ketemu = [k for k in q if k.lower() in bahaya]
+        pola = bool(re.search(r"(sk-|ghp_|AIza|AKIA)[A-Za-z0-9_\-]{10,}", url))
+        if ketemu or pola:
+            bocor += 1
+            print(f"[BAHAYA] {url} -> {', '.join(ketemu) if ketemu else 'pola API key'}")
+        else:
+            print(f"[OK] {url}")
+    print(f"Total: {len(urls)} URL | Bocor: {bocor} | Aman: {len(urls)-bocor}")
+    if urls:
+        print(f"SKOR: {round((len(urls)-bocor)/len(urls)*100)}/100")
