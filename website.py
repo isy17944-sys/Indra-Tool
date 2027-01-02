@@ -2309,3 +2309,37 @@ def verifikasi_jwt():
         print("[!] Token sudah kadaluarsa")
     else:
         print("[OK] Token masih berlaku")
+
+def laporan_jwt_final():
+    import base64, json, time
+    print("=== 174 LAPORAN JWT FINAL ===")
+    token = input("Token JWT papai sendiri: ").strip()
+    bagian = token.split(".")
+    if len(bagian) != 3:
+        print("Bukan JWT papai")
+        return
+    def bongkar(s):
+        return json.loads(base64.urlsafe_b64decode(s + "=" * (-len(s) % 4)))
+    try:
+        header, isi = bongkar(bagian[0]), bongkar(bagian[1])
+    except Exception as e:
+        print("Gagal bongkar:", e)
+        return
+    skor = 100
+    print("\nHeader :", header)
+    print("Isi    :", isi)
+    if header.get("alg") in ("HS256","RS256","ES256"):
+        print("[OK] Algoritma kuat:", header.get("alg"))
+    else:
+        print("[!] Algoritma lemah/aneh:", header.get("alg")); skor -= 40
+    if "exp" in isi and isi["exp"] > time.time():
+        print("[OK] Ada exp dan masih berlaku")
+    else:
+        print("[!] exp tidak ada / sudah lewat"); skor -= 30
+    bocor = [k for k in isi if k.lower() in ("password","sandi","secret","pin")]
+    if bocor:
+        print("[!] Data rahasia di token:", bocor); skor -= 30
+    else:
+        print("[OK] Tidak ada password/secret di isi token")
+    print("\nSKOR JWT :", max(skor,0), "/ 100")
+    print("Ingat papai: isi JWT bisa dibaca siapa aja, jangan taruh rahasia di dalamnya")
