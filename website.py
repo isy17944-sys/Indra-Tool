@@ -2807,3 +2807,15 @@ def cek_ldap():
     kena=[p for p in pola if p in isi]
     print(f"BAHAYA LDAP: {kena}" if kena else "OK LDAP")
     print(f"SKOR: {60 if kena else 100}/100")
+def laporan_injection_lanjutan():
+    from urllib.parse import unquote
+    print("=== 191 LAPORAN INJECTION LANJUTAN FINAL ===")
+    url=input("URL papai sendiri: ").strip()
+    isi=unquote(url).lower()
+    cek={"SSTI":["{{","7*7"],"XXE":[chr(33)+"entity","file:///"],"LDAP":["*)(","uid=*"]}
+    skor=100
+    for nama,pola in cek.items():
+        kena=[p for p in pola if p in isi]
+        print(f"BAHAYA {nama}: {kena}" if kena else f"OK {nama}")
+        skor-=30 if kena else 0
+    print(f"SKOR FINAL: {max(skor,0)}/100")
