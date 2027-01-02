@@ -2238,3 +2238,33 @@ def laporan_parameter_final():
     print("2. Validasi input, tolak karakter aneh")
     print("3. Error database jangan ditampilkan ke pengunjung")
     print("4. Update CMS/plugin rutin")
+
+def cek_jwt():
+    import base64, json, time
+    print("=== 171 CEK JWT TOKEN ===")
+    print("Tempel token JWT papai sendiri ya")
+    token = input("Token: ").strip()
+    bagian = token.split(".")
+    if len(bagian) != 3:
+        print("Bukan JWT papai, JWT itu 3 bagian dipisah titik")
+        return
+    def bongkar(s):
+        s += "=" * (-len(s) % 4)
+        return json.loads(base64.urlsafe_b64decode(s))
+    try:
+        header = bongkar(bagian[0])
+        isi = bongkar(bagian[1])
+    except Exception as e:
+        print("Gagal bongkar token:", e)
+        return
+    print("\nHEADER :", header)
+    print("ISI    :", isi)
+    print("Algoritma :", header.get("alg","?"))
+    if header.get("alg") == "none":
+        print("[!] BAHAYA alg none, token bisa dipalsukan")
+    if "exp" in isi:
+        sisa = int(isi["exp"] - time.time())
+        print("Kadaluarsa :", "sudah lewat" if sisa < 0 else f"{sisa} detik lagi")
+    else:
+        print("[!] Tidak ada exp, token tidak kadaluarsa")
+    print("\nCatatan: ini cuma membaca isi, tanda tangan token tidak dicek di sini")
