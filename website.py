@@ -2210,3 +2210,31 @@ def pemburu_sqli_banyak():
         else:
             print("Hasil : tidak ada parameter, risiko dari URL kecil")
     print("\nSelesai papai, total dicek:", len(urls))
+
+def laporan_parameter_final():
+    import urllib.parse
+    print("=== 170 LAPORAN PARAMETER FINAL ===")
+    url = input("URL website papai sendiri: ").strip()
+    p = urllib.parse.urlparse(url)
+    param = urllib.parse.parse_qs(p.query)
+    skor = 100
+    print("\nURL :", url)
+    if p.scheme == "https":
+        print("[OK] HTTPS aktif")
+    else:
+        print("[!] Belum HTTPS"); skor -= 30
+    if param:
+        print("[!] Ada parameter:", ", ".join(param.keys())); skor -= 10
+        print("    Pastikan server pakai prepared statement")
+    else:
+        print("[OK] Tidak ada parameter di URL")
+    if len(url) > 200:
+        print("[!] URL kepanjangan"); skor -= 10
+    else:
+        print("[OK] Panjang URL wajar")
+    print("\nSKOR KEAMANAN PARAMETER :", max(skor,0), "/ 100")
+    print("Checklist papai:")
+    print("1. Prepared statement di semua query")
+    print("2. Validasi input, tolak karakter aneh")
+    print("3. Error database jangan ditampilkan ke pengunjung")
+    print("4. Update CMS/plugin rutin")
