@@ -2626,3 +2626,31 @@ def laporan_rate_limit():
             print("\nTidak ada saran, rate limit papai udah rapi.")
     except Exception as e:
         print(f"Gagal buka API: {e}")
+
+def cek_api_key_bocor():
+    import urllib.parse, re
+    print("=== 181 CEK API KEY BOCOR DI URL ===")
+    url = input("URL papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    bahaya = ["api_key","apikey","api-key","key","token","access_token","auth","secret","password","passwd","private_key"]
+    q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    skor = 100
+    ketemu = []
+    for k, v in q.items():
+        if k.lower() in bahaya:
+            ketemu.append(k)
+            skor -= 25
+            print(f"[BAHAYA] Parameter bocor: {k} = {v[0][:4]}****")
+        else:
+            print(f"[OK] Parameter aman: {k}")
+    if re.search(r"(sk-|ghp_|AIza|AKIA)[A-Za-z0-9_\-]{10,}", url):
+        print("[BAHAYA] Pola API key asli ketemu di URL!")
+        skor -= 40
+    if not q:
+        print("[OK] Enggak ada parameter di URL")
+    if not ketemu and skor == 100:
+        print("[OK] Enggak ada API key bocor")
+    skor = max(0, skor)
+    print(f"SKOR: {skor}/100")
+    print("Saran: API key taruh di header Authorization, jangan di URL ya papai")
