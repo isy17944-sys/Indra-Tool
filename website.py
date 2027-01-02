@@ -2484,3 +2484,44 @@ def laporan_api():
             print("\nTidak ada saran, API papai udah rapi.")
     except Exception as e:
         print(f"Gagal buka API: {e}")
+
+def cek_rate_limit():
+    import urllib.request, urllib.error, datetime
+    print("=== 178 CEK RATE LIMIT API ===")
+    url = input("URL API papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "INDRA-TOOL/178"})
+        try:
+            with urllib.request.urlopen(req, timeout=8) as r:
+                status = r.status
+                h = r.headers
+        except urllib.error.HTTPError as e:
+            status = e.code
+            h = e.headers
+        print(f"\nURL : {url}")
+        print(f"Status : {status}")
+        if status == 429:
+            print("[!] KENA RATE LIMIT, kebanyakan request papai")
+        nama = ["X-RateLimit-Limit","X-RateLimit-Remaining","X-RateLimit-Reset","RateLimit-Limit","RateLimit-Remaining","RateLimit-Reset","Retry-After","X-Rate-Limit-Limit","X-Rate-Limit-Remaining"]
+        ketemu = 0
+        for n in nama:
+            v = h.get(n)
+            if v:
+                ketemu += 1
+                print(f"[OK] {n} : {v}")
+                if "Reset" in n and v.isdigit() and len(v) >= 10:
+                    waktu = datetime.datetime.fromtimestamp(int(v)).strftime("%d-%m-%Y %H:%M:%S")
+                    print(f"     Reset jam : {waktu}")
+        if ketemu == 0:
+            print("[!] Tidak ada header rate limit")
+            print("Artinya API ini enggak ngasih tau batasnya, atau memang enggak dibatasi.")
+            print("SKOR RATE LIMIT : 0 / 100")
+        else:
+            skor = min(100, ketemu * 34)
+            print(f"\nHeader rate limit ketemu : {ketemu}")
+            print(f"SKOR RATE LIMIT : {skor} / 100")
+            print("VONIS : TERLINDUNGI" if ketemu >= 2 else "VONIS : LUMAYAN")
+    except Exception as e:
+        print(f"Gagal buka API: {e}")
