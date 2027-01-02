@@ -2707,3 +2707,30 @@ def laporan_api_key():
     print(f"Total URL: {len(urls)} | Bocor: {bocor} | Aman: {len(urls)-bocor} | Parameter: {total_param}")
     print(f"SKOR: {skor}/100 | NILAI: {nilai}")
     print("Saran: pindah API key ke header Authorization, jangan di URL ya papai")
+
+def cek_ssrf():
+    import urllib.parse, re
+    print("=== 184 CEK SSRF PARAMETER ===")
+    url = input("URL papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    curiga = ["url","uri","target","dest","destination","redirect","callback","fetch","proxy","link","site","host","domain","return","next","file","path"]
+    dalam = ["localhost","127.0.0.1","0.0.0.0","::1","169.254.169.254","metadata.google","10.","192.168.","172.16.","172.17.","172.18.","172.19.","172.20.","172.21.","172.22.","172.23.","172.24.","172.25.","172.26.","172.27.","172.28.","172.29.","172.30.","172.31."]
+    q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    skor = 100
+    if not q:
+        print("[OK] Enggak ada parameter")
+    for k, v in q.items():
+        isi = urllib.parse.unquote(v[0]).lower()
+        kena = [d for d in dalam if d in isi]
+        if k.lower() in curiga and kena:
+            print(f"[BAHAYA] {k} ngarah ke alamat dalam: {kena[0]}")
+            skor -= 40
+        elif k.lower() in curiga:
+            print(f"[WASPADA] {k} parameter URL, cek tujuan nya: {v[0][:40]}")
+            skor -= 10
+        else:
+            print(f"[OK] {k} aman")
+    skor = max(0, skor)
+    print(f"SKOR: {skor}/100")
+    print("Saran: server jangan mau fetch URL dari user tanpa whitelist ya papai")
