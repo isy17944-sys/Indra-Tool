@@ -2159,3 +2159,32 @@ def laporan_injection_final():
     print("Domain :", domain)
     print("Total celah ketemu :", skor)
     print("Kesimpulan :", "AMAN" if skor == 0 else "ADA CELAH, PERLU DICEK")
+
+def cek_sqli():
+    import urllib.request, urllib.parse
+    print("=== 168 CEK SQL INJECTION ===")
+    url = input("URL ada parameter (contoh https://site.com/?id=1): ").strip()
+    if "?" not in url:
+        print("Harus ada ?parameter= ya papai")
+        return
+    tanda = ["sql syntax","mysql","postgresql","sqlite","ora-","syntax error","unclosed quotation","odbc"]
+    def ambil(u):
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent":"Mozilla/5.0"})
+            return urllib.request.urlopen(req, timeout=10).read().decode(errors="ignore").lower()
+        except Exception as e:
+            try:
+                return e.read().decode(errors="ignore").lower()
+            except:
+                return ""
+    asli = ambil(url)
+    suntik = ambil(url + "'")
+    print("URL :", url)
+    ketemu = [t for t in tanda if t in suntik and t not in asli]
+    if ketemu:
+        print("HASIL : MUNGKIN SQLi! Error muncul:", ", ".join(ketemu))
+    elif len(suntik) != len(asli):
+        print("HASIL : Waspada, isi halaman berubah setelah dikasih tanda '")
+        print("Panjang asli:", len(asli), "| Panjang suntik:", len(suntik))
+    else:
+        print("HASIL : Tidak ada tanda SQLi error")
