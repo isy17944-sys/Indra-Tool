@@ -2734,3 +2734,26 @@ def cek_ssrf():
     skor = max(0, skor)
     print(f"SKOR: {skor}/100")
     print("Saran: server jangan mau fetch URL dari user tanpa whitelist ya papai")
+
+def belajar_asal():
+    while True:
+        print("\n=== LAB BELAJAR PAPAI ===")
+        print("=== 185 BELAJAR ASAL-ASAL ===")
+        print("1. Perintah Termux")
+        print("2. Python")
+        print("3. Hacker")
+        print("0. Kembali")
+        p = input("Pilih papai: ").strip()
+        if p == "1":
+            print("lihat = ls, masuk = cd, posisi = pwd, bersih = clear")
+            print("Coba papai ketik perintah itu di Termux ya")
+        elif p == "2":
+            print('Coba: print("Halo papai")')
+            print("Itu perintah Python buat nampilin tulisan")
+        elif p == "3":
+            print("Hacker legal itu belajar celah, terus lapor, bukan ngerusak")
+            print("Menu 151-184 itu senjata belajar papai")
+        elif p == "0":
+            break
+        else:
+            print("Pilih 1, 2, 3, atau 0 ya papai")
