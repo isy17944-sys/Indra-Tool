@@ -2119,3 +2119,43 @@ def pemburu_crlf_banyak():
         except Exception as e:
             print(domain, "=> GAGAL:", e)
     print("Total dicek:", len(domains), "| BAHAYA:", bahaya)
+
+def laporan_injection_final():
+    import socket, ssl, urllib.request
+    print("=== 167 LAPORAN INJECTION FINAL ===")
+    domain = input("Domain (contoh google.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+    skor = 0
+    # 1 CORS
+    try:
+        req = urllib.request.Request("https://"+domain, headers={"User-Agent":"Mozilla/5.0","Origin":"https://evil.com"})
+        r = urllib.request.urlopen(req, timeout=10)
+        acao = r.headers.get("Access-Control-Allow-Origin","-")
+        acac = r.headers.get("Access-Control-Allow-Credentials","-")
+        if acao == "https://evil.com" and acac.lower() == "true":
+            print("[CORS] BAHAYA"); skor += 1
+        elif acao in ("*","https://evil.com"):
+            print("[CORS] WASPADA")
+        else:
+            print("[CORS] AMAN")
+    except Exception as e:
+        print("[CORS] GAGAL:", e)
+    # 2 Host Header + 3 CRLF
+    for nama, path, host in [("HOST","/","evil.com"),("CRLF","/%0d%0aSet-Cookie:%20indra=123",domain)]:
+        try:
+            ctx = ssl.create_default_context()
+            s = ctx.wrap_socket(socket.create_connection((domain,443),timeout=10), server_hostname=domain)
+            req = f"GET {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: Mozilla/5.0\r\nConnection: close\r\n\r\n"
+            s.sendall(req.encode())
+            data = s.recv(8192).decode(errors="ignore")
+            s.close()
+            if nama == "HOST" and "evil.com" in data.lower():
+                print("[HOST] WASPADA"); skor += 1
+            elif nama == "CRLF" and "set-cookie: indra=123" in data.split("\r\n\r\n")[0].lower():
+                print("[CRLF] BAHAYA"); skor += 1
+            else:
+                print(f"[{nama}] AMAN")
+        except Exception as e:
+            print(f"[{nama}] GAGAL:", e)
+    print("Domain :", domain)
+    print("Total celah ketemu :", skor)
+    print("Kesimpulan :", "AMAN" if skor == 0 else "ADA CELAH, PERLU DICEK")
