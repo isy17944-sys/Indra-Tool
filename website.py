@@ -1995,3 +1995,27 @@ def cek_cors_lanjutan():
             print("Hasil : AMAN, Origin jahat tidak diizinkan")
     except Exception as e:
         print("Gagal:", e)
+
+def pemburu_cors_banyak():
+    import urllib.request
+    print("=== 162 PEMBURU CORS BANYAK ===")
+    print("Contoh: google.com,github.com,youtube.com")
+    data = input("Domain pisah koma: ").strip()
+    domains = [d.strip().replace("https://","").replace("http://","").split("/")[0] for d in data.split(",") if d.strip()]
+    bahaya = 0
+    for domain in domains:
+        req = urllib.request.Request("https://"+domain, headers={"User-Agent":"Mozilla/5.0","Origin":"https://evil.com"})
+        try:
+            r = urllib.request.urlopen(req, timeout=10)
+            acao = r.headers.get("Access-Control-Allow-Origin","-")
+            acac = r.headers.get("Access-Control-Allow-Credentials","-")
+            if acao == "https://evil.com" and acac.lower() == "true":
+                hasil = "BAHAYA"; bahaya += 1
+            elif acao in ("*","https://evil.com"):
+                hasil = "WASPADA"
+            else:
+                hasil = "AMAN"
+            print(domain, "=>", hasil, "| Origin:", acao)
+        except Exception as e:
+            print(domain, "=> GAGAL:", e)
+    print("Total dicek:", len(domains), "| BAHAYA:", bahaya)
