@@ -2525,3 +2525,48 @@ def cek_rate_limit():
             print("VONIS : TERLINDUNGI" if ketemu >= 2 else "VONIS : LUMAYAN")
     except Exception as e:
         print(f"Gagal buka API: {e}")
+
+def pemburu_rate_limit():
+    import urllib.request, urllib.error
+    print("=== 179 PEMBURU RATE LIMIT BANYAK ===")
+    teks = input("URL API papai, pisah koma: ").strip()
+    urls = [u.strip() for u in teks.replace(" ", ",").split(",") if u.strip()]
+    if not urls:
+        print("[!] Belum ada URL papai")
+        return
+    hasil = []
+    nama = ["X-RateLimit-Limit","X-RateLimit-Remaining","X-RateLimit-Reset","RateLimit-Limit","RateLimit-Remaining","RateLimit-Reset","Retry-After"]
+    for url in urls:
+        if not url.startswith("http"):
+            url = "https://" + url
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "INDRA-TOOL/179"})
+            try:
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    status = r.status
+                    h = r.headers
+            except urllib.error.HTTPError as e:
+                status = e.code
+                h = e.headers
+            ketemu = sum(1 for n in nama if h.get(n))
+            limit = h.get("X-RateLimit-Limit") or h.get("RateLimit-Limit") or "-"
+            sisa = h.get("X-RateLimit-Remaining") or h.get("RateLimit-Remaining") or "-"
+            skor = min(100, ketemu * 34)
+            print(f"\n{url}")
+            print(f"Status : {status}")
+            print(f"Limit : {limit} | Sisa : {sisa}")
+            print(f"SKOR RATE LIMIT : {skor} / 100")
+        except Exception as e:
+            print(f"\n{url}")
+            print(f"Gagal buka API: {e}")
+            print("SKOR RATE LIMIT : 0 / 100")
+            skor = 0
+        hasil.append((skor, url))
+    hasil.sort(reverse=True)
+    rata = sum(s for s, u in hasil) // len(hasil)
+    print("\n=== HASIL PEMBURU RATE LIMIT ===")
+    for skor, url in hasil:
+        print(f"{skor}/100  {url}")
+    print(f"RATA-RATA SKOR : {rata} / 100")
+    print(f"TERBAIK : {hasil[0][1]} ({hasil[0][0]}/100)")
+    print(f"PALING BOLONG : {hasil[-1][1]} ({hasil[-1][0]}/100)")
