@@ -2044,3 +2044,28 @@ def cek_host_header():
             print("Hasil : AMAN, website tidak ketipu Host palsu")
     except Exception as e:
         print("Gagal:", e)
+
+def pemburu_host_header_banyak():
+    import socket, ssl
+    print("=== 164 PEMBURU HOST HEADER BANYAK ===")
+    print("Contoh: google.com,youtube.com,github.com")
+    data = input("Domain pisah koma: ").strip()
+    domains = [d.strip().replace("https://","").replace("http://","").split("/")[0] for d in data.split(",") if d.strip()]
+    waspada = 0
+    for domain in domains:
+        try:
+            ctx = ssl.create_default_context()
+            s = ctx.wrap_socket(socket.create_connection((domain,443),timeout=10), server_hostname=domain)
+            req = "GET / HTTP/1.1\r\nHost: evil.com\r\nUser-Agent: Mozilla/5.0\r\nConnection: close\r\n\r\n"
+            s.sendall(req.encode())
+            balas = s.recv(8192).decode(errors="ignore")
+            s.close()
+            status = balas.splitlines()[0] if balas else "-"
+            if "evil.com" in balas.lower():
+                hasil = "WASPADA"; waspada += 1
+            else:
+                hasil = "AMAN"
+            print(domain, "=>", hasil, "|", status)
+        except Exception as e:
+            print(domain, "=> GAGAL:", e)
+    print("Total dicek:", len(domains), "| WASPADA:", waspada)
