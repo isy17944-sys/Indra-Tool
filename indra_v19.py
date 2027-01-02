@@ -32,7 +32,7 @@ while True:
         print("║ " + "─" * (lebar-2) + " ║")
         for nomor, nama in menu[awal:akhir]:
             polos = f"[{nomor:>3}] {nama}"[:lebar-2]
-            teks = f"\033[96m[{nomor:>3}]\033[0m {nama}" 
+            teks = f"\033[96m[{nomor:>3}]\033[0m {nama[:29]}" 
             print("║ " + teks + " " * (lebar-2-len(polos)) + " ║")
     print("\033[92m╠" + "═" * lebar + "╣\033[0m")
     print("║ " + "[  0] Keluar".ljust(lebar-2) + " ║")
