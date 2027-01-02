@@ -2570,3 +2570,59 @@ def pemburu_rate_limit():
     print(f"RATA-RATA SKOR : {rata} / 100")
     print(f"TERBAIK : {hasil[0][1]} ({hasil[0][0]}/100)")
     print(f"PALING BOLONG : {hasil[-1][1]} ({hasil[-1][0]}/100)")
+
+def laporan_rate_limit():
+    import urllib.request, urllib.error, datetime
+    print("=== 180 LAPORAN RATE LIMIT FINAL ===")
+    url = input("URL API papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "INDRA-TOOL/180"})
+        try:
+            with urllib.request.urlopen(req, timeout=8) as r:
+                status = r.status
+                h = r.headers
+        except urllib.error.HTTPError as e:
+            status = e.code
+            h = e.headers
+        limit = h.get("X-RateLimit-Limit") or h.get("RateLimit-Limit")
+        sisa = h.get("X-RateLimit-Remaining") or h.get("RateLimit-Remaining")
+        reset = h.get("X-RateLimit-Reset") or h.get("RateLimit-Reset")
+        print(f"\nURL : {url}")
+        print(f"Status : {status}")
+        skor = 0
+        saran = []
+        if limit:
+            skor += 40; print(f"[OK] Limit ada : {limit} (+40)")
+        else:
+            print("[!] Tidak ada limit"); saran.append("Pasang rate limit di API")
+        if sisa:
+            skor += 30; print(f"[OK] Sisa kuota : {sisa} (+30)")
+            if limit and limit.isdigit() and sisa.isdigit() and int(limit) > 0:
+                persen = int(sisa) * 100 // int(limit)
+                print(f"Sisa persen : {persen}%")
+                if persen <= 10:
+                    print("[!] Kuota hampir habis papai, pelan-pelan")
+        else:
+            print("[!] Tidak ada info sisa"); saran.append("Tampilkan header sisa kuota")
+        if reset:
+            skor += 30; print(f"[OK] Reset ada : {reset} (+30)")
+            if reset.isdigit() and len(reset) >= 10:
+                waktu = datetime.datetime.fromtimestamp(int(reset)).strftime("%d-%m-%Y %H:%M:%S")
+                print(f"Reset jam : {waktu}")
+        else:
+            print("[!] Tidak ada info reset"); saran.append("Tampilkan header waktu reset")
+        if status == 429:
+            print("[!] Lagi kena rate limit sekarang")
+        print(f"\nSKOR RATE LIMIT FINAL : {skor} / 100")
+        vonis = "AMAN" if skor >= 80 else "RAWAN" if skor >= 40 else "BOLONG"
+        print(f"VONIS : {vonis}")
+        if saran:
+            print("\nSARAN PERBAIKAN:")
+            for i, x in enumerate(saran, 1):
+                print(f"{i}. {x}")
+        else:
+            print("\nTidak ada saran, rate limit papai udah rapi.")
+    except Exception as e:
+        print(f"Gagal buka API: {e}")
