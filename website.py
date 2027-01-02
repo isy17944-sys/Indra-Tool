@@ -2677,3 +2677,33 @@ def pemburu_api_key_banyak():
     print(f"Total: {len(urls)} URL | Bocor: {bocor} | Aman: {len(urls)-bocor}")
     if urls:
         print(f"SKOR: {round((len(urls)-bocor)/len(urls)*100)}/100")
+
+def laporan_api_key():
+    import urllib.parse, re
+    print("=== 183 LAPORAN API KEY FINAL ===")
+    print("Pisah pakai koma ya papai")
+    data = input("URL papai sendiri: ").strip()
+    urls = [u.strip() for u in data.split(",") if u.strip()]
+    bahaya = ["api_key","apikey","api-key","key","token","access_token","auth","secret","password","passwd","private_key"]
+    bocor = 0
+    total_param = 0
+    for i, url in enumerate(urls, 1):
+        if not url.startswith("http"):
+            url = "https://" + url
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+        total_param += len(q)
+        ketemu = [k for k in q if k.lower() in bahaya]
+        pola = bool(re.search(r"(sk-|ghp_|AIza|AKIA)[A-Za-z0-9_\-]{10,}", url))
+        print(f"\n[{i}] {url}")
+        print(f"    Parameter: {len(q)} | Bocor: {', '.join(ketemu) if ketemu else '-'} | Pola key: {'YA' if pola else 'tidak'}")
+        if ketemu or pola:
+            bocor += 1
+            print("    Status: [BAHAYA]")
+        else:
+            print("    Status: [OK]")
+    skor = round((len(urls)-bocor)/len(urls)*100) if urls else 0
+    nilai = "A" if skor >= 90 else "B" if skor >= 70 else "C" if skor >= 50 else "D"
+    print("\n=== HASIL FINAL ===")
+    print(f"Total URL: {len(urls)} | Bocor: {bocor} | Aman: {len(urls)-bocor} | Parameter: {total_param}")
+    print(f"SKOR: {skor}/100 | NILAI: {nilai}")
+    print("Saran: pindah API key ke header Authorization, jangan di URL ya papai")
