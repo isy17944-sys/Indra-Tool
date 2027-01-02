@@ -2789,3 +2789,12 @@ def cek_ssti():
     kena=[p for p in pola if p in isi]
     print(f"BAHAYA SSTI: {kena}" if kena else "OK SSTI")
     print(f"SKOR: {60 if kena else 100}/100")
+def cek_xxe():
+    from urllib.parse import unquote
+    print("=== 189 CEK XXE PARAMETER ===")
+    url=input("URL papai sendiri: ").strip()
+    isi=unquote(url).lower()
+    pola=[chr(33)+"entity",chr(33)+"doctype","system","file:///"]
+    kena=[p for p in pola if p in isi]
+    print(f"BAHAYA XXE: {kena}" if kena else "OK XXE")
+    print(f"SKOR: {60 if kena else 100}/100")
