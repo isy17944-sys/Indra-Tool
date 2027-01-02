@@ -2212,6 +2212,563 @@ def pemburu_sqli_banyak():
     print("\nSelesai papai, total dicek:", len(urls))
 
 def laporan_parameter_final():
+    import urllib.parse
+    print("=== 170 LAPORAN PARAMETER FINAL ===")
+    url = input("URL website papai sendiri: ").strip()
+    p = urllib.parse.urlparse(url)
+    param = urllib.parse.parse_qs(p.query)
+    skor = 100
+    print("\nURL :", url)
+    if p.scheme == "https":
+        print("[OK] HTTPS aktif")
+    else:
+        print("[!] Belum HTTPS"); skor -= 30
+    if param:
+        print("[!] Ada parameter:", ", ".join(param.keys())); skor -= 10
+        print("    Pastikan server pakai prepared statement")
+    else:
+        print("[OK] Tidak ada parameter di URL")
+    if len(url) > 200:
+        print("[!] URL kepanjangan"); skor -= 10
+    else:
+        print("[OK] Panjang URL wajar")
+    print("\nSKOR KEAMANAN PARAMETER :", max(skor,0), "/ 100")
+    print("Checklist papai:")
+    print("1. Prepared statement di semua query")
+    print("2. Validasi input, tolak karakter aneh")
+    print("3. Error database jangan ditampilkan ke pengunjung")
+    print("4. Update CMS/plugin rutin")
+
+def cek_jwt():
+    import base64, json, time
+    print("=== 171 CEK JWT TOKEN ===")
+    print("Tempel token JWT papai sendiri ya")
+    token = input("Token: ").strip()
+    bagian = token.split(".")
+    if len(bagian) != 3:
+        print("Bukan JWT papai, JWT itu 3 bagian dipisah titik")
+        return
+    def bongkar(s):
+        s += "=" * (-len(s) % 4)
+        return json.loads(base64.urlsafe_b64decode(s))
+    try:
+        header = bongkar(bagian[0])
+        isi = bongkar(bagian[1])
+    except Exception as e:
+        print("Gagal bongkar token:", e)
+        return
+    print("\nHEADER :", header)
+    print("ISI    :", isi)
+    print("Algoritma :", header.get("alg","?"))
+    if header.get("alg") == "none":
+        print("[!] BAHAYA alg none, token bisa dipalsukan")
+    if "exp" in isi:
+        sisa = int(isi["exp"] - time.time())
+        print("Kadaluarsa :", "sudah lewat" if sisa < 0 else f"{sisa} detik lagi")
+    else:
+        print("[!] Tidak ada exp, token tidak kadaluarsa")
+    print("\nCatatan: ini cuma membaca isi, tanda tangan token tidak dicek di sini")
+
+def bikin_jwt():
+    import base64, json, time, hmac, hashlib
+    print("=== 172 BIKIN JWT LATIHAN ===")
+    nama = input("Nama: ").strip() or "Indra"
+    rahasia = input("Kata rahasia server: ").strip() or "rahasia-papai"
+    def e(d):
+        return base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip("=")
+    header = e({"alg":"HS256","typ":"JWT"})
+    isi = e({"name":nama,"iat":int(time.time()),"exp":int(time.time())+3600})
+    pesan = header + "." + isi
+    tanda = base64.urlsafe_b64encode(hmac.new(rahasia.encode(), pesan.encode(), hashlib.sha256).digest()).decode().rstrip("=")
+    token = pesan + "." + tanda
+    print("\nToken JWT papai:")
+    print(token)
+    print("\nBerlaku 1 jam. Coba cek token ini pakai menu 171 ya")
+    print("Ingat: kata rahasia jangan dibagikan, itu kunci servernya")
+
+def verifikasi_jwt():
+    import base64, json, time, hmac, hashlib
+    print("=== 173 VERIFIKASI JWT ===")
+    token = input("Token: ").strip()
+    rahasia = input("Kata rahasia server: ").strip()
+    bagian = token.split(".")
+    if len(bagian) != 3:
+        print("Bukan JWT papai, harus 3 bagian")
+        return
+    pesan = bagian[0] + "." + bagian[1]
+    tanda_asli = base64.urlsafe_b64encode(hmac.new(rahasia.encode(), pesan.encode(), hashlib.sha256).digest()).decode().rstrip("=")
+    if hmac.compare_digest(tanda_asli, bagian[2]):
+        print("\nHASIL : ASLI, tanda tangan cocok")
+    else:
+        print("\nHASIL : PALSU / kata rahasia salah, tanda tangan tidak cocok")
+        return
+    s = bagian[1] + "=" * (-len(bagian[1]) % 4)
+    isi = json.loads(base64.urlsafe_b64decode(s))
+    print("Isi token :", isi)
+    if "exp" in isi and isi["exp"] < time.time():
+        print("[!] Token sudah kadaluarsa")
+    else:
+        print("[OK] Token masih berlaku")
+
+def laporan_jwt_final():
+    import base64, json, time
+    print("=== 174 LAPORAN JWT FINAL ===")
+    token = input("Token JWT papai sendiri: ").strip()
+    bagian = token.split(".")
+    if len(bagian) != 3:
+        print("Bukan JWT papai")
+        return
+    def bongkar(s):
+        return json.loads(base64.urlsafe_b64decode(s + "=" * (-len(s) % 4)))
+    try:
+        header, isi = bongkar(bagian[0]), bongkar(bagian[1])
+    except Exception as e:
+        print("Gagal bongkar:", e)
+        return
+    skor = 100
+    print("\nHeader :", header)
+    print("Isi    :", isi)
+    if header.get("alg") in ("HS256","RS256","ES256"):
+        print("[OK] Algoritma kuat:", header.get("alg"))
+    else:
+        print("[!] Algoritma lemah/aneh:", header.get("alg")); skor -= 40
+    if "exp" in isi and isi["exp"] > time.time():
+        print("[OK] Ada exp dan masih berlaku")
+    else:
+        print("[!] exp tidak ada / sudah lewat"); skor -= 30
+    bocor = [k for k in isi if k.lower() in ("password","sandi","secret","pin")]
+    if bocor:
+        print("[!] Data rahasia di token:", bocor); skor -= 30
+    else:
+        print("[OK] Tidak ada password/secret di isi token")
+    print("\nSKOR JWT :", max(skor,0), "/ 100")
+    print("Ingat papai: isi JWT bisa dibaca siapa aja, jangan taruh rahasia di dalamnya")
+
+def cek_api():
+    import urllib.request, json
+    print("=== 175 CEK KEAMANAN API ===")
+    url = input("URL API papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0","Accept":"application/json"})
+        r = urllib.request.urlopen(req, timeout=10)
+        isi = r.read().decode(errors="ignore")
+        head = dict(r.headers)
+        kode = r.status
+    except Exception as e:
+        print("Gagal buka API:", e)
+        return
+    skor = 100
+    print("\nURL :", url)
+    print("Status :", kode)
+    if url.startswith("https://"):
+        print("[OK] HTTPS aktif")
+    else:
+        print("[!] Belum HTTPS"); skor -= 30
+    tipe = head.get("Content-Type","")
+    print("Content-Type :", tipe or "-")
+    if "json" in tipe:
+        print("[OK] Jawaban JSON")
+    else:
+        print("[!] Bukan JSON"); skor -= 10
+    for h in ["Strict-Transport-Security","X-Content-Type-Options","Cache-Control"]:
+        if h in head:
+            print("[OK] Ada header", h)
+        else:
+            print("[!] Tidak ada header", h); skor -= 10
+    if "Server" in head:
+        print("[!] Server bocor:", head["Server"]); skor -= 10
+    try:
+        json.loads(isi)
+        print("[OK] Isi JSON valid, panjang", len(isi))
+    except:
+        print("[!] Isi bukan JSON valid")
+    print("\nSKOR API :", max(skor,0), "/ 100")
+
+def pemburu_api():
+    import urllib.request, urllib.error
+    print("=== 176 PEMBURU API BANYAK ===")
+    teks = input("URL API papai, pisah koma: ").strip()
+    urls = [u.strip() for u in teks.replace(" ", ",").split(",") if u.strip()]
+    if not urls:
+        print("[!] Belum ada URL papai")
+        return
+    hasil = []
+    for url in urls:
+        if not url.startswith("http"):
+            url = "https://" + url
+        skor = 0
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "INDRA-TOOL/176"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                status = r.status
+                ctype = r.headers.get("Content-Type", "-")
+                xcto = r.headers.get("X-Content-Type-Options")
+            if url.startswith("https://"): skor += 25
+            if status == 200: skor += 25
+            if "json" in ctype.lower(): skor += 25
+            if xcto: skor += 25
+            print(f"\n{url}")
+            print(f"Status : {status}")
+            print(f"Content-Type : {ctype}")
+            print("[OK] Ada X-Content-Type-Options" if xcto else "[!] Tidak ada header X-Content-Type-Options")
+            print(f"SKOR API : {skor} / 100")
+        except Exception as e:
+            print(f"\n{url}")
+            print(f"Gagal buka API: {e}")
+            print("SKOR API : 0 / 100")
+            skor = 0
+        hasil.append((skor, url))
+    hasil.sort(reverse=True)
+    rata = sum(s for s, u in hasil) // len(hasil)
+    print("\n=== HASIL PEMBURU API ===")
+    for skor, url in hasil:
+        print(f"{skor}/100  {url}")
+    print(f"RATA-RATA SKOR : {rata} / 100")
+    print(f"TERBAIK : {hasil[0][1]} ({hasil[0][0]}/100)")
+
+def laporan_api():
+    import urllib.request
+    print("=== 177 LAPORAN API FINAL ===")
+    url = input("URL API papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    skor = 0
+    saran = []
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "INDRA-TOOL/177"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            status = r.status
+            h = r.headers
+        ctype = h.get("Content-Type", "-")
+        print(f"\nURL : {url}")
+        print(f"Status : {status}")
+        print(f"Content-Type : {ctype}")
+        if url.startswith("https://"):
+            skor += 20; print("[OK] HTTPS aktif (+20)")
+        else:
+            print("[!] Masih HTTP"); saran.append("Pindah ke HTTPS")
+        if status == 200:
+            skor += 20; print("[OK] Status 200 (+20)")
+        else:
+            print(f"[!] Status bukan 200"); saran.append("Cek kenapa status bukan 200")
+        if "json" in ctype.lower():
+            skor += 20; print("[OK] Format JSON (+20)")
+        else:
+            print("[!] Bukan JSON"); saran.append("API sebaiknya balas JSON")
+        if h.get("X-Content-Type-Options"):
+            skor += 15; print("[OK] X-Content-Type-Options ada (+15)")
+        else:
+            print("[!] Tidak ada X-Content-Type-Options"); saran.append("Tambah header X-Content-Type-Options: nosniff")
+        if h.get("Strict-Transport-Security"):
+            skor += 15; print("[OK] HSTS ada (+15)")
+        else:
+            print("[!] Tidak ada HSTS"); saran.append("Tambah header Strict-Transport-Security")
+        cors = h.get("Access-Control-Allow-Origin", "")
+        if cors == "*":
+            print("[!] CORS terbuka untuk semua (*)"); saran.append("Batasi CORS, jangan pakai *")
+        else:
+            skor += 10; print("[OK] CORS tidak terbuka bebas (+10)")
+        server = h.get("Server")
+        if server:
+            print(f"[!] Server bocor info: {server}"); saran.append("Sembunyikan header Server")
+        print(f"\nSKOR API FINAL : {skor} / 100")
+        vonis = "AMAN" if skor >= 80 else "LUMAYAN" if skor >= 50 else "BERISIKO"
+        print(f"VONIS : {vonis}")
+        if saran:
+            print("\nSARAN PERBAIKAN:")
+            for i, x in enumerate(saran, 1):
+                print(f"{i}. {x}")
+        else:
+            print("\nTidak ada saran, API papai udah rapi.")
+    except Exception as e:
+        print(f"Gagal buka API: {e}")
+
+def cek_rate_limit():
+    import urllib.request, urllib.error, datetime
+    print("=== 178 CEK RATE LIMIT API ===")
+    url = input("URL API papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "INDRA-TOOL/178"})
+        try:
+            with urllib.request.urlopen(req, timeout=8) as r:
+                status = r.status
+                h = r.headers
+        except urllib.error.HTTPError as e:
+            status = e.code
+            h = e.headers
+        print(f"\nURL : {url}")
+        print(f"Status : {status}")
+        if status == 429:
+            print("[!] KENA RATE LIMIT, kebanyakan request papai")
+        nama = ["X-RateLimit-Limit","X-RateLimit-Remaining","X-RateLimit-Reset","RateLimit-Limit","RateLimit-Remaining","RateLimit-Reset","Retry-After","X-Rate-Limit-Limit","X-Rate-Limit-Remaining"]
+        ketemu = 0
+        for n in nama:
+            v = h.get(n)
+            if v:
+                ketemu += 1
+                print(f"[OK] {n} : {v}")
+                if "Reset" in n and v.isdigit() and len(v) >= 10:
+                    waktu = datetime.datetime.fromtimestamp(int(v)).strftime("%d-%m-%Y %H:%M:%S")
+                    print(f"     Reset jam : {waktu}")
+        if ketemu == 0:
+            print("[!] Tidak ada header rate limit")
+            print("Artinya API ini enggak ngasih tau batasnya, atau memang enggak dibatasi.")
+            print("SKOR RATE LIMIT : 0 / 100")
+        else:
+            skor = min(100, ketemu * 34)
+            print(f"\nHeader rate limit ketemu : {ketemu}")
+            print(f"SKOR RATE LIMIT : {skor} / 100")
+            print("VONIS : TERLINDUNGI" if ketemu >= 2 else "VONIS : LUMAYAN")
+    except Exception as e:
+        print(f"Gagal buka API: {e}")
+
+def pemburu_rate_limit():
+    import urllib.request, urllib.error
+    print("=== 179 PEMBURU RATE LIMIT BANYAK ===")
+    teks = input("URL API papai, pisah koma: ").strip()
+    urls = [u.strip() for u in teks.replace(" ", ",").split(",") if u.strip()]
+    if not urls:
+        print("[!] Belum ada URL papai")
+        return
+    hasil = []
+    nama = ["X-RateLimit-Limit","X-RateLimit-Remaining","X-RateLimit-Reset","RateLimit-Limit","RateLimit-Remaining","RateLimit-Reset","Retry-After"]
+    for url in urls:
+        if not url.startswith("http"):
+            url = "https://" + url
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "INDRA-TOOL/179"})
+            try:
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    status = r.status
+                    h = r.headers
+            except urllib.error.HTTPError as e:
+                status = e.code
+                h = e.headers
+            ketemu = sum(1 for n in nama if h.get(n))
+            limit = h.get("X-RateLimit-Limit") or h.get("RateLimit-Limit") or "-"
+            sisa = h.get("X-RateLimit-Remaining") or h.get("RateLimit-Remaining") or "-"
+            skor = min(100, ketemu * 34)
+            print(f"\n{url}")
+            print(f"Status : {status}")
+            print(f"Limit : {limit} | Sisa : {sisa}")
+            print(f"SKOR RATE LIMIT : {skor} / 100")
+        except Exception as e:
+            print(f"\n{url}")
+            print(f"Gagal buka API: {e}")
+            print("SKOR RATE LIMIT : 0 / 100")
+            skor = 0
+        hasil.append((skor, url))
+    hasil.sort(reverse=True)
+    rata = sum(s for s, u in hasil) // len(hasil)
+    print("\n=== HASIL PEMBURU RATE LIMIT ===")
+    for skor, url in hasil:
+        print(f"{skor}/100  {url}")
+    print(f"RATA-RATA SKOR : {rata} / 100")
+    print(f"TERBAIK : {hasil[0][1]} ({hasil[0][0]}/100)")
+    print(f"PALING BOLONG : {hasil[-1][1]} ({hasil[-1][0]}/100)")
+
+def laporan_rate_limit():
+    import urllib.request, urllib.error, datetime
+    print("=== 180 LAPORAN RATE LIMIT FINAL ===")
+    url = input("URL API papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "INDRA-TOOL/180"})
+        try:
+            with urllib.request.urlopen(req, timeout=8) as r:
+                status = r.status
+                h = r.headers
+        except urllib.error.HTTPError as e:
+            status = e.code
+            h = e.headers
+        limit = h.get("X-RateLimit-Limit") or h.get("RateLimit-Limit")
+        sisa = h.get("X-RateLimit-Remaining") or h.get("RateLimit-Remaining")
+        reset = h.get("X-RateLimit-Reset") or h.get("RateLimit-Reset")
+        print(f"\nURL : {url}")
+        print(f"Status : {status}")
+        skor = 0
+        saran = []
+        if limit:
+            skor += 40; print(f"[OK] Limit ada : {limit} (+40)")
+        else:
+            print("[!] Tidak ada limit"); saran.append("Pasang rate limit di API")
+        if sisa:
+            skor += 30; print(f"[OK] Sisa kuota : {sisa} (+30)")
+            if limit and limit.isdigit() and sisa.isdigit() and int(limit) > 0:
+                persen = int(sisa) * 100 // int(limit)
+                print(f"Sisa persen : {persen}%")
+                if persen <= 10:
+                    print("[!] Kuota hampir habis papai, pelan-pelan")
+        else:
+            print("[!] Tidak ada info sisa"); saran.append("Tampilkan header sisa kuota")
+        if reset:
+            skor += 30; print(f"[OK] Reset ada : {reset} (+30)")
+            if reset.isdigit() and len(reset) >= 10:
+                waktu = datetime.datetime.fromtimestamp(int(reset)).strftime("%d-%m-%Y %H:%M:%S")
+                print(f"Reset jam : {waktu}")
+        else:
+            print("[!] Tidak ada info reset"); saran.append("Tampilkan header waktu reset")
+        if status == 429:
+            print("[!] Lagi kena rate limit sekarang")
+        print(f"\nSKOR RATE LIMIT FINAL : {skor} / 100")
+        vonis = "AMAN" if skor >= 80 else "RAWAN" if skor >= 40 else "BOLONG"
+        print(f"VONIS : {vonis}")
+        if saran:
+            print("\nSARAN PERBAIKAN:")
+            for i, x in enumerate(saran, 1):
+                print(f"{i}. {x}")
+        else:
+            print("\nTidak ada saran, rate limit papai udah rapi.")
+    except Exception as e:
+        print(f"Gagal buka API: {e}")
+
+def cek_api_key_bocor():
+    import urllib.parse, re
+    print("=== 181 CEK API KEY BOCOR DI URL ===")
+    url = input("URL papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    bahaya = ["api_key","apikey","api-key","key","token","access_token","auth","secret","password","passwd","private_key"]
+    q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    skor = 100
+    ketemu = []
+    for k, v in q.items():
+        if k.lower() in bahaya:
+            ketemu.append(k)
+            skor -= 25
+            print(f"[BAHAYA] Parameter bocor: {k} = {v[0][:4]}****")
+        else:
+            print(f"[OK] Parameter aman: {k}")
+    if re.search(r"(sk-|ghp_|AIza|AKIA)[A-Za-z0-9_\-]{10,}", url):
+        print("[BAHAYA] Pola API key asli ketemu di URL!")
+        skor -= 40
+    if not q:
+        print("[OK] Enggak ada parameter di URL")
+    if not ketemu and skor == 100:
+        print("[OK] Enggak ada API key bocor")
+    skor = max(0, skor)
+    print(f"SKOR: {skor}/100")
+    print("Saran: API key taruh di header Authorization, jangan di URL ya papai")
+
+def pemburu_api_key_banyak():
+    import urllib.parse, re
+    print("=== 182 PEMBURU API KEY BANYAK ===")
+    print("Pisah pakai koma ya papai")
+    data = input("URL papai sendiri: ").strip()
+    urls = [u.strip() for u in data.split(",") if u.strip()]
+    bahaya = ["api_key","apikey","api-key","key","token","access_token","auth","secret","password","passwd","private_key"]
+    bocor = 0
+    for url in urls:
+        if not url.startswith("http"):
+            url = "https://" + url
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+        ketemu = [k for k in q if k.lower() in bahaya]
+        pola = bool(re.search(r"(sk-|ghp_|AIza|AKIA)[A-Za-z0-9_\-]{10,}", url))
+        if ketemu or pola:
+            bocor += 1
+            print(f"[BAHAYA] {url} -> {', '.join(ketemu) if ketemu else 'pola API key'}")
+        else:
+            print(f"[OK] {url}")
+    print(f"Total: {len(urls)} URL | Bocor: {bocor} | Aman: {len(urls)-bocor}")
+    if urls:
+        print(f"SKOR: {round((len(urls)-bocor)/len(urls)*100)}/100")
+
+def laporan_api_key():
+    import urllib.parse, re
+    print("=== 183 LAPORAN API KEY FINAL ===")
+    print("Pisah pakai koma ya papai")
+    data = input("URL papai sendiri: ").strip()
+    urls = [u.strip() for u in data.split(",") if u.strip()]
+    bahaya = ["api_key","apikey","api-key","key","token","access_token","auth","secret","password","passwd","private_key"]
+    bocor = 0
+    total_param = 0
+    for i, url in enumerate(urls, 1):
+        if not url.startswith("http"):
+            url = "https://" + url
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+        total_param += len(q)
+        ketemu = [k for k in q if k.lower() in bahaya]
+        pola = bool(re.search(r"(sk-|ghp_|AIza|AKIA)[A-Za-z0-9_\-]{10,}", url))
+        print(f"\n[{i}] {url}")
+        print(f"    Parameter: {len(q)} | Bocor: {', '.join(ketemu) if ketemu else '-'} | Pola key: {'YA' if pola else 'tidak'}")
+        if ketemu or pola:
+            bocor += 1
+            print("    Status: [BAHAYA]")
+        else:
+            print("    Status: [OK]")
+    skor = round((len(urls)-bocor)/len(urls)*100) if urls else 0
+    nilai = "A" if skor >= 90 else "B" if skor >= 70 else "C" if skor >= 50 else "D"
+    print("\n=== HASIL FINAL ===")
+    print(f"Total URL: {len(urls)} | Bocor: {bocor} | Aman: {len(urls)-bocor} | Parameter: {total_param}")
+    print(f"SKOR: {skor}/100 | NILAI: {nilai}")
+    print("Saran: pindah API key ke header Authorization, jangan di URL ya papai")
+
+def cek_ssrf():
+    import urllib.parse, re
+    print("=== 184 CEK SSRF PARAMETER ===")
+    url = input("URL papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    curiga = ["url","uri","target","dest","destination","redirect","callback","fetch","proxy","link","site","host","domain","return","next","file","path"]
+    dalam = ["localhost","127.0.0.1","0.0.0.0","::1","169.254.169.254","metadata.google","10.","192.168.","172.16.","172.17.","172.18.","172.19.","172.20.","172.21.","172.22.","172.23.","172.24.","172.25.","172.26.","172.27.","172.28.","172.29.","172.30.","172.31."]
+    q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    skor = 100
+    if not q:
+        print("[OK] Enggak ada parameter")
+    for k, v in q.items():
+        isi = urllib.parse.unquote(v[0]).lower()
+        kena = [d for d in dalam if d in isi]
+        if k.lower() in curiga and kena:
+            print(f"[BAHAYA] {k} ngarah ke alamat dalam: {kena[0]}")
+            skor -= 40
+        elif k.lower() in curiga:
+            print(f"[WASPADA] {k} parameter URL, cek tujuan nya: {v[0][:40]}")
+            skor -= 10
+        else:
+            print(f"[OK] {k} aman")
+    skor = max(0, skor)
+    print(f"SKOR: {skor}/100")
+    print("Saran: server jangan mau fetch URL dari user tanpa whitelist ya papai")
+def cek_path_traversal():
+    from urllib.parse import urlparse, parse_qs, unquote
+    print("=== 185 CEK PATH TRAVERSAL PARAMETER ===")
+    url = input("URL papai sendiri: ").strip()
+    if not url.startswith("http"):
+        url = "https://" + url
+    q = parse_qs(urlparse(url).query)
+    if not q:
+        print("WASPADA: Tidak ada parameter, contoh ?file=../etc/passwd")
+        print("SKOR: 50/100")
+        return
+    bahaya = ["../", "..\\", "%2e%2e", "/etc/passwd", "boot.ini", "win.ini", "....//"]
+    skor = 100
+    for nama, nilai in q.items():
+        isi = unquote(nilai[0]).lower()
+        kena = [b for b in bahaya if b in isi]
+        if kena:
+            print(f"BAHAYA: {nama}={nilai[0]} -> {kena}")
+            skor -= 40
+        else:
+            print(f"OK: {nama}={nilai[0]}")
+    skor = max(skor, 0)
+    print(f"SKOR: {skor}/100")
+def cek_command_injection():
+    from urllib.parse import urlparse, parse_qs, unquote
+    print("=== 186 CEK COMMAND INJECTION PARAMETER ===")
+    url=input("URL papai sendiri: ").strip()
+    q=parse_qs(urlparse(url).query)
+    bahaya=[";","&&","||","|",chr(96),"$(",">","<"]
+    skor=100
+    print("WASPADA: Tidak ada parameter") if not q else None
+    skor=50 if not q else skor
+    [print(f"BAHAYA: {k}={v[0]}") or globals().__setitem__("x",1) for k,v in q.items() if any(b in unquote(v[0]) for b in bahaya)]
+    print(f"SKOR: {skor if not q else (60 if any(any(b in unquote(v[0]) for b in bahaya) for v in q.values()) else 100)}/100")
+def laporan_parameter_final():
     from urllib.parse import unquote
     print("=== 187 LAPORAN PARAMETER BAHAYA FINAL ===")
     url=input("URL papai sendiri: ").strip()
